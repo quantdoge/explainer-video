@@ -1,0 +1,111 @@
+{
+ "duration": 58.5,
+ "shots": [
+  {
+   "start": 0,
+   "lines": [
+    {
+     "start": 0.25,
+     "end": 5.919,
+     "text": "ASML says it's the only maker of EUV machines, which print the most advanced chips."
+    },
+    {
+     "start": 6.079,
+     "end": 11.222,
+     "text": "Its US shares are up 29% in a year, and 31% below their June high."
+    }
+   ],
+   "end": 11.392
+  },
+  {
+   "start": 11.392,
+   "lines": [
+    {
+     "start": 11.562,
+     "end": 19.154,
+     "text": "What's improving: third-quarter sales hit a record \u20ac11.7 billion, up from \u20ac7.5 billion a year earlier."
+    },
+    {
+     "start": 19.314,
+     "end": 22.239,
+     "text": "Gross margin rose to 57.5%."
+    }
+   ],
+   "end": 22.409
+  },
+  {
+   "start": 22.409,
+   "lines": [
+    {
+     "start": 22.579,
+     "end": 28.726,
+     "text": "What's concerning: China is around 20% of sales, and a US bill targets chipmaking tools there."
+    },
+    {
+     "start": 28.886,
+     "end": 33.905,
+     "text": "Its planned output also won't fully meet 2027 or 2028 demand."
+    }
+   ],
+   "end": 34.075
+  },
+  {
+   "start": 34.075,
+   "lines": [
+    {
+     "start": 34.245,
+     "end": 36.764,
+     "text": "That bill could become law around January 1."
+    },
+    {
+     "start": 36.924,
+     "end": 40.883,
+     "text": "Still unknown: how much of ASML's China business it affects."
+    },
+    {
+     "start": 41.043,
+     "end": 42.943,
+     "text": "Evidence of sales growth: strong."
+    },
+    {
+     "start": 43.103,
+     "end": 44.672,
+     "text": "Of the China impact: thin."
+    }
+   ],
+   "end": 44.842
+  },
+  {
+   "start": 44.842,
+   "lines": [
+    {
+     "start": 45.012,
+     "end": 49.183,
+     "text": "Watch January 27, when ASML reports full-year sales."
+    },
+    {
+     "start": 49.343,
+     "end": 52.812,
+     "text": "Its own forecast is \u20ac44 to \u20ac45 billion."
+    }
+   ],
+   "end": 52.982
+  },
+  {
+   "start": 52.982,
+   "lines": [
+    {
+     "start": 53.152,
+     "end": 54.252,
+     "text": "What would you check next?"
+    },
+    {
+     "start": 54.412,
+     "end": 56.897,
+     "text": "Education only. Not a recommendation."
+    }
+   ],
+   "end": 58.5
+  }
+ ]
+}

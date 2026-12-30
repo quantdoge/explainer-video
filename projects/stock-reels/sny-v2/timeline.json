@@ -1,0 +1,126 @@
+{
+ "duration": 56.22,
+ "shots": [
+  {
+   "start": 0,
+   "lines": [
+    {
+     "start": 0.25,
+     "end": 2.288,
+     "text": "Sanofi makes medicines and vaccines."
+    },
+    {
+     "start": 2.448,
+     "end": 6.386,
+     "text": "One drug, Dupixent, brought in about 40% of last quarter's sales."
+    },
+    {
+     "start": 6.546,
+     "end": 9.757,
+     "text": "Sanofi's US shares are up 11% in a year."
+    }
+   ],
+   "end": 9.927
+  },
+  {
+   "start": 9.927,
+   "lines": [
+    {
+     "start": 10.097,
+     "end": 14.931,
+     "text": "What's improving: third-quarter sales grew 14.3% at constant currency."
+    },
+    {
+     "start": 15.091,
+     "end": 20.328,
+     "text": "Dupixent grew 34.8%, and newer medicines 31.4%."
+    }
+   ],
+   "end": 20.498
+  },
+  {
+   "start": 20.498,
+   "lines": [
+    {
+     "start": 20.668,
+     "end": 24.069,
+     "text": "What's concerning: vaccine sales fell 6.6%."
+    },
+    {
+     "start": 24.229,
+     "end": 26.473,
+     "text": "Sanofi dropped an eczema drug in July."
+    },
+    {
+     "start": 26.633,
+     "end": 30.294,
+     "text": "And Dupixent's main US patent expires in 2031."
+    }
+   ],
+   "end": 30.464
+  },
+  {
+   "start": 30.464,
+   "lines": [
+    {
+     "start": 30.634,
+     "end": 35.42,
+     "text": "Sanofi agreed to buy Insmed for about $41 billion, mostly with debt."
+    },
+    {
+     "start": 35.58,
+     "end": 37.844,
+     "text": "Still unknown: whether regulators approve."
+    },
+    {
+     "start": 38.004,
+     "end": 40.081,
+     "text": "Evidence of Dupixent's growth: strong."
+    },
+    {
+     "start": 40.241,
+     "end": 42.076,
+     "text": "That Insmed can replace it: thin."
+    }
+   ],
+   "end": 42.246
+  },
+  {
+   "start": 42.246,
+   "lines": [
+    {
+     "start": 42.416,
+     "end": 46.106,
+     "text": "Watch January 28 for full-year results and vaccine sales."
+    },
+    {
+     "start": 46.266,
+     "end": 48.742,
+     "text": "On February 9, Insmed shareholders vote."
+    },
+    {
+     "start": 48.902,
+     "end": 50.501,
+     "text": "More than two-thirds must approve."
+    }
+   ],
+   "end": 50.671
+  },
+  {
+   "start": 50.671,
+   "lines": [
+    {
+     "start": 50.841,
+     "end": 51.973,
+     "text": "Which would you check first?"
+    },
+    {
+     "start": 52.133,
+     "end": 54.618,
+     "text": "Education only. Not a recommendation."
+    }
+   ],
+   "end": 56.22
+  }
+ ]
+}

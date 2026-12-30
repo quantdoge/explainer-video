@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sanofi explained</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import { THREE, mesh, std, rounded, look, lerp } from "../reel.js";
+import { explain } from "../explain.js";
+const teal = std("#0B8F8A", 0.3, 0.05), white = std("#FFFFFF", 0.45), steel = std("#B9C2C9", 0.3, 0.7), amber = std("#F2B544", 0.4), grey = std("#8FA3A8", 0.5);
+const glass = new THREE.MeshPhysicalMaterial({ color: "#CFEDEE", transparent: true, opacity: 0.42, roughness: 0.05, clearcoat: 1, depthWrite: false });
+let tray, pen;
+function vial(parent, x, z, full, k = 1, y = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(k); parent.add(g);
+  const body = mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.15, 40), glass, 0, 0.6, 0, g); body.renderOrder = 2; body.castShadow = false;
+  const neck = mesh(new THREE.CylinderGeometry(0.22, 0.38, 0.2, 40), glass, 0, 1.27, 0, g); neck.renderOrder = 2; neck.castShadow = false;
+  mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.2, 40), steel, 0, 1.45, 0, g);
+  mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.09, 40), full ? teal : grey, 0, 1.58, 0, g);
+  if (full) mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.85, 40), teal, 0, 0.47, 0, g);
+}
+function building(parent, x, h) {
+  rounded(1.9, h, 1.8, 0.05, white, x, h / 2, 0, parent); rounded(2.0, 0.14, 1.9, 0.04, teal, x, h + 0.05, 0, parent);
+  for (let r = 0; r < Math.floor(h / 0.62); r++) for (let c = 0; c < 3; c++) rounded(0.36, 0.34, 0.05, 0.03, std("#7FB9BB", 0.25, 0.2), x - 0.55 + c * 0.55, 0.45 + r * 0.6, 0.91, parent).castShadow = false;
+}
+function build(world) {
+  world.renderer.toneMappingExposure *= 0.72;
+  const G = [0, 1, 2, 3, 4].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  // Tray of vials, some filled
+  tray = new THREE.Group(); G[0].add(tray); rounded(5.6, 0.2, 3.0, 0.08, white, 0, 0.1, 0, tray);
+  for (let i = 0; i < 10; i++) vial(tray, ((i % 5) - 2) * 1.02, i < 5 ? 0.65 : -0.65, [0, 1, 5, 6].includes(i), 1, 0.2);
+  // Injector pen above a stand, smaller vials around it
+  mesh(new THREE.CylinderGeometry(1.5, 1.6, 0.3, 80), white, 0, 0.15, 0, G[1]);
+  pen = new THREE.Group(); pen.position.set(0, 2.2, 0); pen.scale.setScalar(0.78); G[1].add(pen);
+  mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.5, 56), white, 0, 0, 0, pen); mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.75, 56), teal, 0, 1.6, 0, pen);
+  mesh(new THREE.CylinderGeometry(0.36, 0.43, 0.16, 56), teal, 0, 2.05, 0, pen); mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.3, 56), white, 0, -1.4, 0, pen);
+  mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.42, 56), amber, 0, -1.75, 0, pen); rounded(0.34, 1.15, 0.12, 0.15, std("#0A5F66", 0.2, 0.1), 0, 0.15, 0.4, pen);
+  for (const [x, z] of [[-2.2, 0.5], [2.2, 0.5], [-1.75, -1.0], [1.75, -1.0]]) vial(G[1], x, z, true, 0.62);
+  // Vaccine tray with empty places, beside an hourglass
+  rounded(3.7, 0.3, 2.6, 0.08, white, -0.95, 0.15, 0, G[2]);
+  for (let i = 0; i < 9; i++) { const x = -2.05 + (i % 3) * 1.1, z = -0.8 + Math.floor(i / 3) * 0.8; mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.02, 40), std("#9CC4C3", 0.8), x, 0.31, z, G[2]).castShadow = false; if (![2, 4, 6].includes(i)) vial(G[2], x, z, true, 0.7, 0.3); }
+  const hg = new THREE.Group(); hg.position.set(2.0, 0, 0.2); G[2].add(hg);
+  for (const y of [0.09, 2.85]) mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.18, 56), teal, 0, y, 0, hg);
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5; mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.7, 16), steel, Math.cos(a) * 0.6, 1.47, Math.sin(a) * 0.6, hg); }
+  for (const s of [0, 1]) { const c = mesh(new THREE.CylinderGeometry(s ? 0.5 : 0.07, s ? 0.07 : 0.5, 1.28, 48), glass, 0, s ? 2.12 : 0.83, 0, hg); c.castShadow = false; c.renderOrder = 2; }
+  mesh(new THREE.ConeGeometry(0.42, 0.55, 48), amber, 0, 0.47, 0, hg); mesh(new THREE.CylinderGeometry(0.3, 0.07, 0.7, 48), amber, 0, 1.84, 0, hg);
+  // Laboratory buildings joined by an unfinished footbridge
+  building(G[3], -1.95, 3.1); building(G[3], 1.95, 2.5);
+  for (const [x, w] of [[-0.72, 0.55], [0.8, 0.35]]) { rounded(w, 0.12, 0.8, 0.03, amber, x, 1.7, 0.1, G[3]); for (const z of [-0.28, 0.48]) rounded(w, 0.06, 0.05, 0.02, steel, x, 2.05, z, G[3]); }
+  for (const x of [-0.5, 0.68]) rounded(0.06, 1.65, 0.06, 0.02, steel, x, 0.83, 0.1, G[3]);
+  // Blank desk calendar with plain markers beside a vial
+  const cal = new THREE.Group(); cal.position.set(-0.35, 0, 0); cal.rotation.y = 0.12; G[4].add(cal);
+  const page = new THREE.Group(); page.position.set(0, 0.08, 0.75); page.rotation.x = -0.32; cal.add(page);
+  const back = rounded(3.5, 2.9, 0.08, 0.05, grey, 0, 1.4, -0.72, cal); back.rotation.x = 0.32;
+  rounded(3.5, 2.9, 0.08, 0.05, white, 0, 1.45, 0, page); rounded(3.5, 0.5, 0.1, 0.05, teal, 0, 2.66, 0.01, page);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rounded(0.44, 0.42, 0.03, 0.03, std("#CFE5E2", 0.85), -1.3 + c * 0.52, 2.06 - r * 0.52, 0.05, page).castShadow = false;
+  for (const [c, r] of [[1, 1], [4, 2]]) mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 40), amber, -1.3 + c * 0.52, 2.06 - r * 0.52, 0.1, page).rotation.x = Math.PI / 2;
+  vial(G[4], 2.05, 1.0, true, 0.85);
+  return G;
+}
+const pushIn = (u, d, w) => { const k = u / d; look(w, [0.6, 4.2, lerp(13.6, 12.8, k)], [0, 1.7, 0]); };
+const src = "Constant currency. Sanofi results, 30 Oct 2026";
+explain({
+  id: "sny-v2", title: "Sanofi explained", preset: "gallery-daylight", bgm: "minimal_pad",
+  bg: ["#A9D6D0", "#C6E4DF"], fogColor: "#B4DBD5", floor: "#9CCFC8", ink: "#0C2B33", soft: "#234950", grid: "#7FB0AA",
+  capBg: "#0C2B33", capInk: "#FFFFFF", build,
+  cover: { title: ["Sanofi:", "what happened?"], size: 128, sub: "Medicines and vaccines, explained" },
+  scenes: [
+    { group: 0, title: ["Sanofi"], size: 170, sub: "Makes medicines and vaccines", source: "Results, 30 Oct 2026. US share price, 29 Dec 2026", shift: -90, zoom: 0.68,
+      rows: [{ label: "Dupixent, share of Q3 sales", value: "about 40%", line: 1 }, { label: "US shares, 1 year", value: "+11%", line: 2 }],
+      move(u, d, w) { look(w, [0, 5.6, 12.6], [0, 1.0, 0]); tray.rotation.y = -0.28 + u * 0.05; } },
+    { group: 1, title: ["Improving"], size: 150, source: src, shift: -110, zoom: 0.72,
+      rows: [{ label: "Q3 sales", value: "+14.3%", line: 0, delay: 1.9 }, { label: "Dupixent", value: "+34.8%", line: 1 }, { label: "Newer medicines", value: "+31.4%", line: 1, delay: 2.4 }],
+      move(u, d, w) { pushIn(u, d, w); pen.rotation.set(0.1, -0.3 + u * 0.05, -0.28); } },
+    { group: 2, title: ["Concerning"], size: 150, source: "Sources: Sanofi, Jul and Oct 2026; Fierce Pharma, Apr", shift: -110, zoom: 0.72,
+      rows: [{ label: "Vaccine sales", value: "\u22126.6%", line: 0, delay: 1.2 }, { label: "Amlitelimab, eczema", value: "stopped", line: 1 }, { label: "Dupixent US patent", value: "to March 2031", line: 2 }],
+      move: pushIn },
+    { group: 3, title: ["Risks to note"], size: 128, source: "Source: Sanofi, 24 Nov and 9 Dec 2026", shift: -170, zoom: 0.62,
+      rows: [{ label: "Insmed deal, mostly debt", value: "about $41B", line: 0 }, { label: "Regulators' approval", value: "unknown", line: 1 }, { label: "Evidence: Dupixent growth", value: "strong", line: 2 }, { label: "Evidence: Insmed can replace it", value: "thin", line: 3 }],
+      move(u, d, w) { look(w, [-1.2 + u * 0.2, 4.2, 12.6], [0, 1.6, 0]); } },
+    { group: 4, title: ["Dates to watch"], size: 122, source: "Sources: Sanofi calendar; Insmed proxy, 28 Dec 2026", shift: -120,
+      rows: [{ label: "28 Jan 2027, results", value: "vaccine sales", line: 0 }, { label: "9 Feb 2027, Insmed vote", value: "over two-thirds", line: 1 }],
+      move(u, d, w) { look(w, [0.9, 3.5, 12.4], [0.1, 1.5, 0]); } },
+    { group: 0, title: ["Which would you", "check first?"], size: 116, zoom: 0.62, shift: -100,
+      rows: [{ label: "Education only.", value: "Not a recommendation.", line: 1 }],
+      move(u, d, w) { look(w, [0, 5.6, 12.6], [0, 1.0, 0]); tray.rotation.y = 0; } },
+  ],
+});
+</script></body></html>
