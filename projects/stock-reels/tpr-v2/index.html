@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tapestry explained</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import { THREE, mesh, std, rod, rounded, look, lerp } from "../reel.js";
+import { bag, brass } from "../bag.js";
+import { explain } from "../explain.js";
+const V = (...a) => new THREE.Vector3(...a);
+const TAN = ["#A5562B", "#6E3216"], GREEN = ["#3F8F6B", "#23573F"];
+const stone = std("#F4E7D3", 0.8), wood = std("#B98556", 0.65), paper = std("#FFF9EE", 0.85), line = std("#C9B79C", 0.8);
+let pair, soloTan, soloGreen;
+
+function buckle(parent, x, z, r = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0.07, z); g.rotation.y = r; parent.add(g);
+  for (const s of [-1, 1]) { rounded(0.62, 0.09, 0.09, 0.03, brass, 0, 0, s * 0.22, g); rounded(0.09, 0.09, 0.5, 0.03, brass, s * 0.28, 0, 0, g); }
+  rounded(0.07, 0.07, 0.5, 0.02, brass, 0.02, 0.05, 0, g);
+}
+function spool(parent, x, z, color) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
+  for (const y of [0.05, 0.75]) mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.1, 40), wood, 0, y, 0, g);
+  for (let i = 0; i < 9; i++) mesh(new THREE.TorusGeometry(0.2, 0.045, 10, 36), std(color, 0.6), 0, 0.14 + i * 0.066, 0, g).rotation.x = Math.PI / 2;
+}
+function plinth(parent, r = 1.8, h = 0.45) { mesh(new THREE.CylinderGeometry(r, r + 0.08, h, 80), stone, 0, h / 2, 0, parent); }
+function carton(parent, w, h, d, x, y, z, r = 0) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; parent.add(g);
+  rounded(w, h, d, 0.04, std("#C79A66", 0.85), 0, h / 2, 0, g);
+  rounded(0.2, 0.02, d * 0.99, 0.01, std("#E8D3AE", 0.5), 0, h + 0.005, 0, g);
+  rounded(0.2, h * 0.3, 0.02, 0.01, std("#E8D3AE", 0.5), 0, h * 0.85, d / 2 + 0.005, g);
+  return g;
+}
+function build(world) {
+  const G = [0, 1, 2, 3, 4].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  // Both brands side by side, same size
+  pair = new THREE.Group(); G[0].add(pair);
+  rounded(5.2, 0.45, 2.6, 0.12, stone, 0, 0.22, 0, pair);
+  [TAN, GREEN].forEach((c, i) => { const b = bag(pair, ...c, 0.66); b.position.set(i ? 1.2 : -1.2, 0.45, 0); b.rotation.y = i ? -0.2 : 0.2; });
+  // Tan bag with its materials
+  plinth(G[1]); soloTan = bag(G[1], ...TAN, 0.8); soloTan.position.y = 0.45;
+  [["#A5562B", 0], ["#8A431F", 0.1], ["#C97A48", 0.2]].forEach(([c, y], i) => { rounded(1.2, 0.09, 0.95, 0.03, std(c, 0.6), -2.15, 0.05 + y, 1.0, G[1]).rotation.y = i * 0.16; });
+  spool(G[1], 2.05, 1.25, "#E2B25C"); spool(G[1], 2.5, 0.55, "#A5562B"); buckle(G[1], 1.15, 1.95, 0.3); buckle(G[1], -1.05, 2.0, -0.4);
+  // Green bag, with a shelf of tan bags behind it
+  plinth(G[2]); soloGreen = bag(G[2], ...GREEN, 0.8); soloGreen.position.y = 0.45;
+  rounded(6.0, 0.14, 1.1, 0.04, wood, 0, 2.5, -2.6, G[2]);
+  for (const x of [-2.7, 2.7]) rounded(0.14, 2.45, 0.9, 0.04, wood, x, 1.22, -2.6, G[2]);
+  for (let i = 0; i < 4; i++) { const b = bag(G[2], ...TAN, 0.38); b.position.set(-2.0 + i * 1.33, 2.57, -2.6); }
+  // Cartons waiting at a loading door
+  rounded(5.4, 4.1, 0.3, 0.05, std("#DDB98C", 0.9), 0, 2.05, -2.4, G[3]);
+  for (let i = 0; i < 10; i++) rounded(3.7, 0.3, 0.12, 0.03, std("#8E8172", 0.55, 0.2), 0, 0.2 + i * 0.335, -2.2, G[3]);
+  carton(G[3], 1.9, 1.35, 1.5, -0.85, 0, 0, 0.12); carton(G[3], 1.5, 1.1, 1.3, 1.15, 0, 0.25, -0.18); carton(G[3], 1.5, 1.0, 1.25, -0.6, 1.36, -0.05, -0.1);
+  const form = new THREE.Group(); form.position.set(1.15, 1.13, 0.3); form.rotation.set(0.0, -0.1, 0); G[3].add(form);
+  rounded(1.0, 0.04, 1.2, 0.02, wood, 0, 0.02, 0, form); rounded(0.86, 0.02, 1.02, 0.01, paper, 0, 0.05, 0.03, form); rounded(0.34, 0.07, 0.12, 0.02, brass, 0, 0.08, -0.5, form);
+  for (let i = 0; i < 5; i++) rounded(i === 4 ? 0.36 : 0.66, 0.008, 0.035, 0.002, line, i === 4 ? -0.15 : 0, 0.066, -0.28 + i * 0.17, form);
+  // Blank desk calendar with one marker
+  const cal = new THREE.Group(); cal.position.set(-0.25, 0, 0); cal.rotation.y = 0.12; G[4].add(cal);
+  const page = new THREE.Group(); page.position.set(0, 0.08, 0.75); page.rotation.x = -0.32; cal.add(page);
+  const back = rounded(3.5, 2.9, 0.08, 0.05, wood, 0, 1.4, -1.0, cal); back.rotation.x = 0.32; back.position.z = -0.72;
+  rounded(3.5, 2.9, 0.08, 0.05, paper, 0, 1.45, 0, page); rounded(3.5, 0.5, 0.1, 0.05, std(TAN[0], 0.6), 0, 2.66, 0.01, page);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rounded(0.44, 0.42, 0.03, 0.03, std("#EFE2CB", 0.85), -1.3 + c * 0.52, 2.06 - r * 0.52, 0.05, page).castShadow = false;
+  const dot = mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 40), std(TAN[0], 0.4), 0.26, 1.54, 0.1, page); dot.rotation.x = Math.PI / 2;
+  for (let i = 0; i < 7; i++) mesh(new THREE.TorusGeometry(0.13, 0.03, 10, 28), brass, -1.35 + i * 0.45, 2.9, -0.05, page).rotation.y = Math.PI / 2;
+  [["#A5562B", 0.07], ["#8A431F", 0.2]].forEach(([c, y], i) => { rounded(1.15, 0.12, 0.8, 0.05, std(c, 0.6), 1.75, y, 1.75, G[4]).rotation.y = -0.3 - i * 0.05; });
+  return G;
+}
+// Improving and concerning share one camera move, so neither looks better or worse than the other.
+const pushIn = (u, d, w) => { const k = u / d; look(w, [0, 3.7, lerp(13.4, 12.6, k)], [0, 1.9, 0]); };
+const src = "Source: Tapestry results, 5 Nov 2026";
+explain({
+  id: "tpr-v2", title: "Tapestry explained", preset: "desert-monument", bgm: "minimal_pad",
+  bg: ["#F3C9A0", "#F8E3C8"], fogColor: "#F3D6B4", floor: "#F0CFA8", ink: "#2B1710", soft: "#5A3826", grid: "#C89B70",
+  capBg: "#2B1710", capInk: "#FFF6E8", build,
+  cover: { title: ["Tapestry:", "what happened?"], size: 128, sub: "Coach and Kate Spade, explained" },
+  scenes: [
+    { group: 0, title: ["Tapestry"], size: 170, sub: "Owns Coach and Kate Spade", source: "Closing prices to 29 Dec 2026", shift: -95,
+      rows: [{ label: "Shares, 1 year", value: "+3%", line: 1 }, { label: "Since 10 August high", value: "\u221219%", line: 1, delay: 1.7 }],
+      move(u, d, w) { look(w, [0, 4.0, 13], [0, 1.5, 0]); pair.rotation.y = -0.3 + u * 0.075; } },
+    { group: 1, title: ["Improving"], size: 150, source: src, shift: -55, move(u, d, w) { pushIn(u, d, w); soloTan.rotation.y = -0.3 + u * 0.05; },
+      rows: [{ label: "Coach sales", value: "+16%", line: 0, delay: 1.4 }, { label: "Gross margin", value: "78.6%, +2.3 pts", line: 1 }, { label: "New customers, Gen Z", value: "about 35%", line: 2 }] },
+    { group: 2, title: ["Concerning"], size: 150, source: "Sources: results, 5 Nov 2026; MarketBeat, 8 Nov", shift: -55, move(u, d, w) { pushIn(u, d, w); soloGreen.rotation.y = -0.3 + u * 0.05; },
+      rows: [{ label: "Kate Spade sales", value: "\u221210%, to $233M", line: 0, delay: 1.4 }, { label: "Kate Spade, this year", value: "modest loss expected", line: 1 }, { label: "Coach share of sales", value: "88%", line: 2 }] },
+    { group: 3, title: ["Risks to note"], size: 128, source: "Sources: results, 5 Nov 2026; MarketBeat, 8 Nov", shift: -190, zoom: 0.62,
+      rows: [{ label: "Greater China", value: "43%, slower expected", line: 0 }, { label: "US tariffs", value: "unknown", line: 1 }, { label: "Evidence: Coach growth", value: "strong", line: 2 }, { label: "Evidence: Kate Spade recovery", value: "thin", line: 3 }],
+      move(u, d, w) { look(w, [-1.2 + u * 0.22, 4.4, 12.6], [0, 1.6, 0]); } },
+    { group: 4, title: ["4 Feb 2027"], size: 150, sub: "Second-quarter results", source: "Constant currency. Tapestry results, 5 Nov 2026", shift: -130,
+      rows: [{ label: "Revenue growth", value: "forecast 5\u20136%", line: 1 }, { label: "Kate Spade sales", value: "last quarter \u221210%", line: 1, delay: 3.2 }],
+      move(u, d, w) { look(w, [0.9, 3.5, 12.4], [0.1, 1.5, 0]); } },
+    { group: 0, title: ["What would you", "look at first?"], size: 116, zoom: 0.62, shift: -100,
+      rows: [{ label: "Education only.", value: "Not a recommendation.", line: 1 }],
+      move(u, d, w) { look(w, [0, 4.0, 13], [0, 1.5, 0]); pair.rotation.y = 0; } },
+  ],
+});
+</script></body></html>

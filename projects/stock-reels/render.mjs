@@ -1,9 +1,9 @@
-// node projects/stock-reels/render.mjs <reel> <outDir>: mix audio, render frames, encode the MP4 and cover.
+// node projects/stock-reels/render.mjs <reel> <outDir> [clean]: mix audio, render frames, encode the MP4 and cover.
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import { startStaticServer, REPO_ROOT } from "../../core/render/server.mjs";
 import { launchHeadlessBrowser } from "../../core/render/browser.mjs";
-const [reel, out] = process.argv.slice(2), dir = `${REPO_ROOT}/projects/stock-reels/${reel}`, FPS = 30;
+const [reel, out, variant = ""] = process.argv.slice(2), name = variant ? `${reel}-${variant}` : reel, dir = `${REPO_ROOT}/projects/stock-reels/${reel}`, FPS = 30;
 fs.mkdirSync(out, { recursive: true });
 const { duration } = JSON.parse(fs.readFileSync(`${dir}/timeline.json`));
 const srv = await startStaticServer({ rootDir: REPO_ROOT }), b = await launchHeadlessBrowser();
@@ -14,12 +14,12 @@ const open = async (q = "") => {
   await p.waitForFunction(() => window.READY === true, null, { timeout: 60000 });
   return p;
 };
-const page = await open();
+const page = await open(variant === "clean" ? "&text=0" : "");
 const meta = await page.evaluate(() => ({ events: window.EV, bgm: window.EXPLAINER_META.bgm }));
 if (!meta.events) throw new Error("no sound events exposed");
-fs.writeFileSync(`${out}/${reel}_events.json`, JSON.stringify(meta.events));
-execFileSync("python3", ["projects/stock-reels/mix.py", "--duration", duration, "--bgm", meta.bgm || "minimal_pad", "--bgm-gain", "0.16", "--events-json", `${out}/${reel}_events.json`, "--voice", `${dir}/voice.wav`, "--voice-offset", "0", "--out", `${out}/${reel}.wav`].map(String), { cwd: REPO_ROOT, stdio: "inherit" });
-const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", FPS, "-c:v", "mjpeg", "-i", "-", "-i", `${out}/${reel}.wav`, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", duration, "-movflags", "+faststart", `${out}/${reel}.mp4`].map(String), { stdio: ["pipe", "inherit", "inherit"] });
+fs.writeFileSync(`${out}/${name}_events.json`, JSON.stringify(meta.events));
+execFileSync("python3", ["projects/stock-reels/mix.py", "--duration", duration, "--bgm", meta.bgm || "minimal_pad", "--bgm-gain", "0.16", "--events-json", `${out}/${name}_events.json`, "--voice", `${dir}/voice.wav`, "--voice-offset", "0", "--out", `${out}/${name}.wav`].map(String), { cwd: REPO_ROOT, stdio: "inherit" });
+const ff = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", FPS, "-c:v", "mjpeg", "-i", "-", "-i", `${out}/${name}.wav`, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-t", duration, "-movflags", "+faststart", `${out}/${name}.mp4`].map(String), { stdio: ["pipe", "inherit", "inherit"] });
 const N = Math.round(duration * FPS);
 for (let i = 0; i < N; i++) {
   await page.evaluate((x) => window.seekTo(x), i / FPS);
@@ -30,5 +30,5 @@ for (let i = 0; i < N; i++) {
 ff.stdin.end();
 const code = await new Promise((r) => ff.on("close", r));
 const c = await open("&cover=1"); await c.evaluate(() => window.seekTo(1));
-await c.screenshot({ path: `${out}/${reel}_cover.jpg`, type: "jpeg", quality: 94 });
+await c.screenshot({ path: `${out}/${name}_cover.jpg`, type: "jpeg", quality: 94 });
 await b.close(); await srv.close(); process.exit(code);

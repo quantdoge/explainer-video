@@ -14,6 +14,38 @@ export const pop = (u, a = 0) => (u <= a ? 0 : spring(u - a, { stiffness: 170, d
 // Instagram covers the top ~220px, the bottom ~400px and a strip at lower right.
 const X = 84, TOP = 262, CAP_Y = 1446;
 
+// Narration captions, in short chunks timed to the voice.
+export function captions(stage, shots, cfg, t) {
+  const ctx = stage.ctx;
+  for (const s of shots) for (const line of s.lines) {
+    if (t < line.start - 0.05 || t >= line.end + 0.12) continue;
+    const words = line.text.replace(/(\d) (billion|months|times)/g, "$1\u00a0$2").split(" ");
+    const n = Math.max(1, Math.ceil(line.text.length / 34));
+    const chunks = Array.from({ length: n }, () => []);
+    let used = 0;
+    words.forEach((w) => { chunks[Math.min(n - 1, Math.floor((used + w.length / 2) / line.text.length * n))].push(w); used += w.length + 1; });
+    let a = line.start;
+    const total = line.text.length;
+    for (let i = 0; i < n; i++) {
+      const str = chunks[i].join(" ");
+      const b = i === n - 1 ? line.end + 0.12 : a + (line.end - line.start) * (str.length + 1) / total;
+      if (t < b || i === n - 1) {
+        const k = ease(t, a - 0.05, 0.14);
+        ctx.save();
+        ctx.font = `700 46px ${FONT}`;
+        const w = Math.min(860, ctx.measureText(str).width) + 56;
+        ctx.globalAlpha = k;
+        ctx.fillStyle = cfg.capBg;
+        ctx.beginPath(); ctx.roundRect(540 - w / 2, CAP_Y - 44, w, 88, 14); ctx.fill();
+        ctx.restore();
+        stage.drawText(str, 540, CAP_Y + 1, { size: 46, weight: 700, family: FONT, color: cfg.capInk, align: "center", baseline: "middle", maxWidth: 860, alpha: k, role: "caption" });
+        return;
+      }
+      a = b;
+    }
+  }
+}
+
 export async function reel(cfg) {
   const get = (f) => fetch(f).then((r) => r.json());
   const [timeline, prices] = await Promise.all([get("./timeline.json"), get("./prices.json"), document.fonts.ready]);
@@ -49,36 +81,6 @@ export async function reel(cfg) {
     });
     const k = ease(u, at + 0.28, 0.45);
     if (small) text(small, X, y + size * 0.12 + 62 + (1 - k) * 26, 50, { weight: 600, letterSpacing: -0.8, alpha: k, color: cfg.soft });
-  }
-
-  function captions(t) {
-    for (const s of shots) for (const line of s.lines) {
-      if (t < line.start - 0.05 || t >= line.end + 0.12) continue;
-      const words = line.text.replace(/(\d) (billion|months|times)/g, "$1\u00a0$2").split(" ");
-      const n = Math.max(1, Math.ceil(line.text.length / 34));
-      const chunks = Array.from({ length: n }, () => []);
-      let used = 0;
-      words.forEach((w) => { chunks[Math.min(n - 1, Math.floor((used + w.length / 2) / line.text.length * n))].push(w); used += w.length + 1; });
-      let a = line.start;
-      const total = line.text.length;
-      for (let i = 0; i < n; i++) {
-        const str = chunks[i].join(" ");
-        const b = i === n - 1 ? line.end + 0.12 : a + (line.end - line.start) * (str.length + 1) / total;
-        if (t < b || i === n - 1) {
-          const k = ease(t, a - 0.05, 0.14);
-          ctx.save();
-          ctx.font = `700 46px ${FONT}`;
-          const w = Math.min(860, ctx.measureText(str).width) + 56;
-          ctx.globalAlpha = k;
-          ctx.fillStyle = cfg.capBg;
-          ctx.beginPath(); ctx.roundRect(540 - w / 2, CAP_Y - 44, w, 88, 14); ctx.fill();
-          ctx.restore();
-          stage.drawText(str, 540, CAP_Y + 1, { size: 46, weight: 700, family: FONT, color: cfg.capInk, align: "center", baseline: "middle", maxWidth: 860, alpha: k, role: "caption" });
-          return;
-        }
-        a = b;
-      }
-    }
   }
 
   // Verdict: a year of real closing prices, today's price, and the memo's target.
@@ -157,7 +159,7 @@ export async function reel(cfg) {
       verdict(u);
       ctx.restore();
     }
-    if (!cover) captions(t);
+    if (!cover) captions(stage, shots, cfg, t);
   });
 }
 
