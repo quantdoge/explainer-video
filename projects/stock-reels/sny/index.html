@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sanofi stock pick</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import { reel, THREE, mesh, std, rounded, look, ease, inOut, pop, lerp, clamp } from "../reel.js";
+const V = (...a) => new THREE.Vector3(...a);
+const teal = std("#0B8F8A", 0.25, 0.05), white = std("#FFFFFF", 0.4), steel = std("#C9CFD6", 0.25, 0.85);
+const glass = new THREE.MeshPhysicalMaterial({ color: "#DDF3F4", transparent: true, opacity: 0.38, roughness: 0.05, clearcoat: 1, depthWrite: false });
+let fills = [], pen, plunger, drop, planks = [], tablet, slab, weight, planks2 = [];
+function vial(parent, x, z, full) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
+  const body = mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.15, 40), glass, 0, 0.6, 0, g);
+  body.renderOrder = 2; body.castShadow = false;
+  const neck = mesh(new THREE.CylinderGeometry(0.22, 0.38, 0.2, 40), glass, 0, 1.27, 0, g); neck.renderOrder = 2; neck.castShadow = false;
+  mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.2, 40), steel, 0, 1.45, 0, g);
+  mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.09, 40), full ? teal : std("#AEB6BE", 0.5), 0, 1.58, 0, g);
+  mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.04, 40), std("#DDE3E6", 0.4), 0, 0.02, 0, g);
+  if (full) { const f = mesh(new THREE.CylinderGeometry(0.37, 0.37, 1, 40), teal, 0, 0.5, 0, g); fills.push(f); }
+}
+function cliffs(parent, list) {
+  const rock = std("#D9CFBE", 0.9), cap = std("#F1EADD", 0.85);
+  for (const s of [-1, 1]) {
+    rounded(3.4, 3.4, 2.6, 0.08, rock, s * 3.35, 1.7, 0, parent);
+    rounded(3.46, 0.22, 2.7, 0.05, cap, s * 3.35, 3.45, 0, parent);
+  }
+  for (let i = 0; i < 9; i++) list.push(rounded(0.36, 0.14, 1.7, 0.04, teal, -1.6 + i * 0.4, 3.5, 0, parent));
+}
+function build(world) {
+  const G = [0, 1, 2, 3].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  // 1. Ten vials, four filled: Dupixent's share of sales
+  for (let i = 0; i < 10; i++) vial(G[0], ((i % 5) - 2) * 1.02, i < 5 ? 0.75 : -0.65, [0, 1, 5, 6].includes(i));
+  rounded(5.6, 0.16, 3.1, 0.08, std("#FFFFFF", 0.6), 0, -0.08, 0, G[0]);
+  G[0].position.y = 0.16;
+  // 2. Pre-filled injection pen
+  pen = new THREE.Group(); G[1].add(pen);
+  mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.5, 56), white, 0, 0, 0, pen);
+  mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.75, 56), teal, 0, 1.6, 0, pen);
+  mesh(new THREE.CylinderGeometry(0.36, 0.43, 0.16, 56), teal, 0, 2.05, 0, pen);
+  mesh(new THREE.CylinderGeometry(0.42, 0.3, 0.3, 56), white, 0, -1.4, 0, pen);
+  mesh(new THREE.CylinderGeometry(0.3, 0.27, 0.42, 56), std("#F2B544", 0.35), 0, -1.75, 0, pen);
+  rounded(0.34, 1.15, 0.12, 0.15, std("#0A5F66", 0.15, 0.1), 0, 0.15, 0.4, pen);
+  plunger = rounded(0.26, 1.0, 0.1, 0.12, std("#F2B544", 0.35), 0, 0.15, 0.435, pen);
+  mesh(new THREE.CylinderGeometry(1.7, 1.8, 0.3, 80), std("#FFFFFF", 0.6), 0, 0.15, 0, G[1]);
+  // 3 and 4. A bridge over the 2031 gap, then the weight of the deal
+  cliffs(G[2], planks); cliffs(G[3], planks2);
+  tablet = mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.3, 56), std("#F2B544", 0.35), 0, 4.2, 0, G[2]); tablet.rotation.x = Math.PI / 2;
+  slab = mesh(new THREE.BoxGeometry(0.06, 0.02, 0.9), std("#C98A1E", 0.5), 0, 0.155, 0, tablet);
+  weight = new THREE.Group(); G[3].add(weight);
+  const iron = std("#2B3440", 0.45, 0.5);
+  mesh(new THREE.CylinderGeometry(0.62, 0.95, 1.3, 4, 1), iron, 0, 0.65, 0, weight).rotation.y = Math.PI / 4;
+  const ring = mesh(new THREE.TorusGeometry(0.26, 0.08, 16, 40), iron, 0, 1.5, 0, weight);
+  return G;
+}
+const bridge = (list, u, load) => list.forEach((p, i) => {
+  const k = load == null ? pop(u, 0.5 + i * 0.16) : 1, x = -1.6 + i * 0.4;
+  p.visible = k > 0.01;
+  const sag = (load ?? 0) * 0.42 * (1 - (x / 2) ** 2);
+  p.position.y = lerp(5.4, 3.5, k) - sag; p.rotation.z = (load ?? 0) * 0.21 * x;
+});
+reel({
+  id: "reel-sny", title: "Sanofi", name: "Sanofi", preset: "gallery-daylight", bgm: "bento_warm",
+  exposure: 0.72, bg: ["#A9D6D0", "#C6E4DF"], fogColor: "#B4DBD5", floor: "#9CCFC8", fog: 0.02,
+  verdictBg: ["#C2E3DE", "#A9D6D0"], ink: "#0C2B33", soft: "#234950", accent: "#075E5B", grid: "#8FB5B0",
+  capBg: "#0C2B33", capInk: "#FFFFFF", build, coverTime: 3.4, coverShift: 130,
+  events: (s) => [{ t: 0.05, sfx: "sub_drop", gain: 0.45 }, ...[0.4, 0.6, 0.8, 1.0].map((t) => ({ t, sfx: "pop", gain: 0.4 })), { t: s[1].start + 1.4, sfx: "click", gain: 0.6 }, ...[0, 2, 4, 6, 8].map((i) => ({ t: s[2].start + 0.6 + i * 0.16, sfx: "click", gain: 0.4 })), { t: s[3].start + 1.05, sfx: "stamp", gain: 0.75 }, { t: s[4].start + 0.05, sfx: "chime", gain: 0.55 }],
+  shots: [
+    { big: ["40%"], small: "of sales, from one drug", type: { size: 250 }, zoom: 0.69, shift: -25,
+      move(u, d, w) { const a = -0.34 + u * 0.06; look(w, [Math.sin(a) * 12.5, 6.9, Math.cos(a) * 12.5], [0, 0.75, 0]);
+        fills.forEach((f, i) => { const h = Math.max(0.01, 0.86 * ease(u, 0.35 + i * 0.2, 0.6)); f.scale.y = h; f.position.y = 0.06 + h / 2; }); } },
+    { big: ["+35%"], small: "Dupixent sales growth, Q3 2026", type: { size: 230 }, zoom: 0.61, shift: -125,
+      move(u, d, w) { look(w, [0.9, 3.1, 11.2 - u * 0.16], [0, 2.2, 0]); pen.position.set(0, 2.75 + Math.sin(u * 1.4) * 0.06, 0); pen.rotation.set(0.12, -0.35 + u * 0.13, -0.3);
+        const k = 1 - 0.75 * inOut(u, 1.4, 2.4); plunger.scale.y = k; plunger.position.y = 0.15 - 0.5 * (1 - k); } },
+    { big: ["$41B bridge"], small: "over the 2031 patent cliff", type: { size: 152 }, shift: -60,
+      move(u, d, w) { look(w, [2.6 - u * 0.3, 6.4, 14.5], [0, 3.05, 0]); bridge(planks, u);
+        const x = lerp(-3.9, 3.5, inOut(u, 2.0, 3.8)); tablet.position.set(x, 4.2, 0); tablet.rotation.y = -(x + 3.9) / 0.62; } },
+    { big: ["More debt"], small: "and the stock has already run 37%", type: { size: 172 }, shift: -60,
+      move(u, d, w) { look(w, [-1.4 + u * 0.22, 5.9, 14.2 - u * 0.1], [0, 3.05, 0]);
+        const fall = clamp((u - 0.55) / 0.5) ** 2, load = u > 1.05 ? pop(u, 1.05) : 0; bridge(planks2, u, load);
+        weight.position.set(0, lerp(8.8, 3.56, fall) - 0.42 * load, 0); } },
+  ],
+  verdict: { price: 53.69, target: 65, upside: "+21%", priceText: "$53.69", targetLabel: "$65" },
+  cover({ headline }) { headline(9, ["One drug.", "40% of sales."], "Sanofi", { size: 144 }); },
+});
+</script></body></html>

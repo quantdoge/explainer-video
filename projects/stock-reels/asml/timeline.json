@@ -1,0 +1,90 @@
+{
+ "duration": 38.17,
+ "shots": [
+  {
+   "start": 0,
+   "lines": [
+    {
+     "start": 0.25,
+     "end": 3.117,
+     "text": "The world's most advanced chips depend on one company."
+    },
+    {
+     "start": 3.277,
+     "end": 5.783,
+     "text": "Its stock is down 31% from its June high."
+    }
+   ],
+   "end": 5.953
+  },
+  {
+   "start": 5.953,
+   "lines": [
+    {
+     "start": 6.123,
+     "end": 9.485,
+     "text": "ASML is the only maker of EUV machines."
+    },
+    {
+     "start": 9.645,
+     "end": 12.108,
+     "text": "They print circuits with extreme ultraviolet light."
+    }
+   ],
+   "end": 12.278
+  },
+  {
+   "start": 12.278,
+   "lines": [
+    {
+     "start": 12.448,
+     "end": 16.165,
+     "text": "Last quarter, sales hit a record \u20ac11.7 billion."
+    },
+    {
+     "start": 16.325,
+     "end": 19.744,
+     "text": "And it expects demand to outrun its supply through 2028."
+    }
+   ],
+   "end": 19.914
+  },
+  {
+   "start": 19.914,
+   "lines": [
+    {
+     "start": 20.084,
+     "end": 22.719,
+     "text": "The catch is China, around 20% of sales."
+    },
+    {
+     "start": 22.879,
+     "end": 26.79,
+     "text": "Congress just passed a bill that could restrict selling and servicing machines there."
+    }
+   ],
+   "end": 26.96
+  },
+  {
+   "start": 26.96,
+   "lines": [
+    {
+     "start": 27.13,
+     "end": 30.58,
+     "text": "My AI research desk rates it a buy, medium conviction."
+    },
+    {
+     "start": 30.74,
+     "end": 34.688,
+     "text": "Target: $1,650 in 12 to 24 months."
+    },
+    {
+     "start": 34.848,
+     "end": 36.572,
+     "text": "Research, not financial advice."
+    }
+   ],
+   "end": 38.17
+  }
+ ]
+}

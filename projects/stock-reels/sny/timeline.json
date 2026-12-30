@@ -1,0 +1,90 @@
+{
+ "duration": 35.42,
+ "shots": [
+  {
+   "start": 0,
+   "lines": [
+    {
+     "start": 0.25,
+     "end": 3.409,
+     "text": "One drug brings in about 40% of Sanofi's sales."
+    },
+    {
+     "start": 3.569,
+     "end": 5.561,
+     "text": "And its patent runs out in 2031."
+    }
+   ],
+   "end": 5.731
+  },
+  {
+   "start": 5.731,
+   "lines": [
+    {
+     "start": 5.901,
+     "end": 7.17,
+     "text": "The drug is Dupixent."
+    },
+    {
+     "start": 7.33,
+     "end": 12.097,
+     "text": "Last quarter, its sales grew 35%, to \u20ac5.7 billion."
+    }
+   ],
+   "end": 12.267
+  },
+  {
+   "start": 12.267,
+   "lines": [
+    {
+     "start": 12.437,
+     "end": 14.196,
+     "text": "So Sanofi is building a bridge."
+    },
+    {
+     "start": 14.356,
+     "end": 19.082,
+     "text": "It agreed to pay $41 billion in cash for Insmed and its new lung drug."
+    }
+   ],
+   "end": 19.252
+  },
+  {
+   "start": 19.252,
+   "lines": [
+    {
+     "start": 19.422,
+     "end": 21.346,
+     "text": "The catch? That deal adds a lot of debt."
+    },
+    {
+     "start": 21.506,
+     "end": 24.828,
+     "text": "And the stock is already up 37% from its October low."
+    }
+   ],
+   "end": 24.998
+  },
+  {
+   "start": 24.998,
+   "lines": [
+    {
+     "start": 25.168,
+     "end": 28.617,
+     "text": "My AI research desk rates it a buy, medium conviction."
+    },
+    {
+     "start": 28.777,
+     "end": 31.936,
+     "text": "Target: $65 in 12 to 24 months."
+    },
+    {
+     "start": 32.096,
+     "end": 33.82,
+     "text": "Research, not financial advice."
+    }
+   ],
+   "end": 35.42
+  }
+ ]
+}

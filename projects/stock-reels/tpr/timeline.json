@@ -1,0 +1,90 @@
+{
+ "duration": 36.56,
+ "shots": [
+  {
+   "start": 0,
+   "lines": [
+    {
+     "start": 0.25,
+     "end": 5.07,
+     "text": "When Coach's owner sells $100 of goods, it keeps $78 after product costs."
+    },
+    {
+     "start": 5.23,
+     "end": 6.743,
+     "text": "The company is called Tapestry."
+    }
+   ],
+   "end": 6.913
+  },
+  {
+   "start": 6.913,
+   "lines": [
+    {
+     "start": 7.083,
+     "end": 9.644,
+     "text": "Last quarter, Coach sales jumped 16%."
+    },
+    {
+     "start": 9.804,
+     "end": 13.317,
+     "text": "And 35% of Tapestry's new customers were Gen Z."
+    }
+   ],
+   "end": 13.487
+  },
+  {
+   "start": 13.487,
+   "lines": [
+    {
+     "start": 13.657,
+     "end": 17.306,
+     "text": "So it raised its profit forecast, to at least $8.25 a share."
+    },
+    {
+     "start": 17.466,
+     "end": 19.686,
+     "text": "The stock trades at about 16 times that."
+    }
+   ],
+   "end": 19.856
+  },
+  {
+   "start": 19.856,
+   "lines": [
+    {
+     "start": 20.026,
+     "end": 22.367,
+     "text": "The catch? Coach is 88% of sales."
+    },
+    {
+     "start": 22.527,
+     "end": 25.218,
+     "text": "And Kate Spade, its other brand, shrank 10%."
+    }
+   ],
+   "end": 25.388
+  },
+  {
+   "start": 25.388,
+   "lines": [
+    {
+     "start": 25.558,
+     "end": 29.007,
+     "text": "My AI research desk rates it a buy, medium conviction."
+    },
+    {
+     "start": 29.167,
+     "end": 33.073,
+     "text": "Target: $158 in 12 to 24 months."
+    },
+    {
+     "start": 33.233,
+     "end": 34.958,
+     "text": "Research, not financial advice."
+    }
+   ],
+   "end": 36.56
+  }
+ ]
+}

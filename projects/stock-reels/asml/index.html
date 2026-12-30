@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>ASML stock pick</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import { reel, THREE, mesh, std, glow, rod, rounded, look, ease, inOut, pop, lerp, clamp } from "../reel.js";
+const V = (...a) => new THREE.Vector3(...a), violet = "#A98BFF";
+
+function waferTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 1024;
+  const g = c.getContext("2d");
+  const hue = g.createLinearGradient(0, 0, 1024, 1024);
+  ["#4B3F9E", "#7C5CE0", "#3E8FC4", "#5AC0B4", "#8B63D9", "#372F7E"].forEach((k, i) => hue.addColorStop(i / 5, k));
+  g.fillStyle = hue; g.fillRect(0, 0, 1024, 1024);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const px = x * 64, py = y * 64;
+    g.fillStyle = `rgba(12,10,32,${0.22 + 0.16 * ((x * 7 + y * 5) % 3)})`; g.fillRect(px + 3, py + 3, 58, 58);
+    g.fillStyle = "rgba(230,222,255,.32)";
+    g.fillRect(px + 9, py + 9, 20, 18); g.fillRect(px + 34, py + 9, 20, 8); g.fillRect(px + 9, py + 34, 44, 5); g.fillRect(px + 34, py + 44, 20, 9);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+const face = waferTexture();
+function wafer(r, parent, x = 0, y = 0, z = 0) {
+  const top = std("#ffffff", 0.22, 0.55, { map: face }), rim = std("#8E93A8", 0.25, 0.9);
+  return mesh(new THREE.CylinderGeometry(r, r, 0.07, 96), [rim, top, rim], x, y, z, parent);
+}
+function machine(parent, k = 1, x = 0, z = 0) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.scale.setScalar(k); parent.add(g);
+  rounded(3.2, 1.9, 1.7, 0.12, std("#E9EBF3", 0.38, 0.1), 0, 1.15, 0, g);
+  rounded(3.24, 0.34, 1.76, 0.06, std("#3B2F73", 0.4, 0.2), 0, 0.3, 0, g);
+  rounded(1.15, 1.15, 0.1, 0.08, std("#1A1730", 0.25, 0.4), -0.75, 1.3, 0.86, g);
+  const w = mesh(new THREE.CircleGeometry(0.42, 40), glow(violet, 1.7), -0.75, 1.3, 0.93, g); w.castShadow = false;
+  rounded(1.0, 0.16, 0.08, 0.05, std("#B9BED0", 0.4, 0.3), 0.75, 1.62, 0.87, g);
+  rounded(1.0, 0.16, 0.08, 0.05, std("#B9BED0", 0.4, 0.3), 0.75, 1.32, 0.87, g);
+  return g;
+}
+let discs, spot, beamParts = [], path, bars = [], fleet = [], gate, hall;
+const sales = [["Q1", 8.77], ["Q2", 9.33], ["Q3", 11.66]];
+
+function build(world) {
+  const G = [0, 1, 2, 3].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  // 1. A wafer under the beam
+  discs = wafer(1.9, G[0], 0, 1.1, 0);
+  mesh(new THREE.CylinderGeometry(1.0, 1.25, 1.02, 64), std("#2A2744", 0.5, 0.4), 0, 0.53, 0, G[0]);
+  rod(V(0.35, 1.15, 0.5), V(0.35, 3.1, 0.5), 0.035, glow("#C9B6FF", 4), G[0]);
+  const cone = mesh(new THREE.CylinderGeometry(0.34, 0.05, 1.9, 40, 1, true), new THREE.MeshBasicMaterial({ color: violet, transparent: true, opacity: 0.16, side: 2, depthWrite: false, fog: false }), 0.35, 2.1, 0.5, G[0]); cone.castShadow = false;
+  const barrel = std("#DADCEA", 0.35, 0.35), dark = std("#3B2F73", 0.4, 0.3);
+  mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.9, 56), barrel, 0.35, 3.75, 0.5, G[0]);
+  mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.16, 56), dark, 0.35, 3.9, 0.5, G[0]);
+  mesh(new THREE.CylinderGeometry(0.62, 0.4, 0.32, 56), barrel, 0.35, 3.14, 0.5, G[0]);
+  spot = new THREE.PointLight(0xa98bff, 22, 7); spot.position.set(0.35, 1.75, 0.5); G[0].add(spot);
+  // 2. Inside the machine: light bounces off mirrors down to the wafer
+  hall = G[1];
+  const frame = std("#3A3560", 0.45, 0.5);
+  for (const x of [-1.95, 1.95]) for (const z of [-0.8, 0.8]) rounded(0.13, 5.2, 0.13, 0.03, frame, x, 2.6, z, hall);
+  for (const y of [0.1, 5.2]) { rounded(4.05, 0.16, 1.8, 0.04, frame, 0, y, 0, hall); }
+  path = [V(-1.5, 4.75, 0), V(1.35, 4.15, 0), V(-1.35, 3.35, 0), V(1.35, 2.65, 0), V(-1.1, 1.95, 0), V(0.25, 0.62, 0)];
+  path.slice(1, 5).forEach((p, i) => {
+    const m = mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.16, 48), std("#E4E6F6", 0.28, 0.25), p.x + (i % 2 ? -0.1 : 0.1), p.y, 0, hall);
+    const back = mesh(new THREE.CylinderGeometry(0.58, 0.44, 0.24, 48), frame, 0, -0.18, 0, m);
+    m.rotation.z = (i % 2 ? -1 : 1) * Math.PI / 2 * 0.93; back.castShadow = false;
+  });
+  mesh(new THREE.SphereGeometry(0.2, 24, 16), glow("#D9CCFF", 4), -1.5, 4.75, 0, hall);
+  for (let i = 0; i < 5; i++) beamParts.push(rod(path[i], path[i + 1], 0.045, glow("#B9A2FF", 3.6), hall));
+  wafer(1.05, hall, 0.2, 0.5, 0); rounded(2.5, 0.3, 1.5, 0.06, std("#23203A", 0.5, 0.4), 0.2, 0.32, 0, hall);
+  // 3. Quarterly sales as columns, all from zero
+  sales.forEach(([, v], i) => {
+    const m = rounded(0.95, 1, 0.95, 0.05, i === 2 ? std("#9A78FF", 0.3, 0.15) : std("#6B6791", 0.45, 0.1), (i - 1) * 1.35, 0.5, 0, G[2]);
+    m.userData.h = v * 0.26; bars.push(m);
+  });
+  // 4. Five machines; one in five of ASML's sales is China
+  for (let i = 0; i < 5; i++) fleet.push(machine(G[3], 0.62, i % 2 ? 1.15 : -1.15, 1.6 - i * 1.35));
+  gate = new THREE.Group(); fleet[0].add(gate);
+  const red = std("#FF4B55", 0.35, 0.1, { emissive: "#7A0E18", emissiveIntensity: 0.6 });
+  for (let i = 0; i < 6; i++) rounded(0.13, 2.7, 0.13, 0.04, red, -1.75 + i * 0.7, 1.35, 1.35, gate);
+  for (const y of [0.35, 2.3]) rounded(3.9, 0.16, 0.18, 0.05, red, 0, y, 1.35, gate);
+  return G;
+}
+reel({
+  id: "reel-asml", title: "ASML", name: "ASML", preset: "noir-maquette", bgm: "cyber_grid",
+  bg: ["#120E26", "#2A2150"], fogColor: "#1B1638", floor: "#231D40", fog: 0.026,
+  verdictBg: ["#130F28", "#231B47"], ink: "#F7F5FF", soft: "#C3BCE0", accent: "#B79CFF", grid: "#4A4270",
+  capBg: "#F7F5FF", capInk: "#17122E", build, coverTime: 3.2,
+  events: (s) => [{ t: 0.05, sfx: "sub_drop", gain: 0.6 }, { t: s[1].start + 0.7, sfx: "radar_ping", gain: 0.4 }, ...[0.3, 0.55, 0.8].map((d) => ({ t: s[2].start + d, sfx: "data_tick", gain: 0.5 })), { t: s[3].start + 1.1, sfx: "stamp", gain: 0.6 }, { t: s[4].start + 0.05, sfx: "chime", gain: 0.55 }],
+  shots: [
+    { big: ["Down 31%"], small: "from its June high", shift: -115,
+      move(u, d, w) { const a = -0.5 + u * 0.11; look(w, [Math.sin(a) * 9.6, 5.9 - u * 0.12, Math.cos(a) * 9.6], [0, 2.5, 0]); discs.rotation.y = u * 0.35; spot.intensity = 20 + 5 * Math.sin(u * 9); } },
+    { big: ["Only maker"], small: "of EUV chip machines", type: { size: 165 }, zoom: 0.62, shift: -60,
+      move(u, d, w) { const a = 0.42 - u * 0.07; look(w, [Math.sin(a) * 13.4, 3.6, Math.cos(a) * 13.4], [0, 2.6, 0]);
+        beamParts.forEach((b, i) => { const k = clamp((u - 0.35 - i * 0.3) / 0.3); b.visible = k > 0; if (k > 0) b.setBetween(path[i], path[i].clone().lerp(path[i + 1], k)); }); } },
+    { big: ["€11.7B"], small: "record quarterly sales (Q3 2026)", shift: 15,
+      move(u, d, w) { look(w, [2.6 - u * 0.22, 4.1, 12.6 - u * 0.1], [0, 1.75, 0]);
+        bars.forEach((b, i) => { const h = Math.max(0.02, b.userData.h * pop(u, 0.25 + i * 0.25)); b.scale.y = h; b.position.y = h / 2; }); },
+      overlay({ u, pin }) { bars.forEach((b, i) => { const k = ease(u, 0.7 + i * 0.25, 0.3); pin(V(b.position.x, b.userData.h + 0.42, 0), `€${sales[i][1].toFixed(1)}B`, 46, { alpha: k }); pin(V(b.position.x, -0.02, 1.0), sales[i][0], 38, { alpha: k, weight: 700 }); }); } },
+    { big: ["1 in 5"], small: "euros of sales come from China", zoom: 0.74, shift: -20,
+      move(u, d, w) { look(w, [4.4 - u * 0.2, 6.6 - u * 0.1, 11.4], [-0.35, 0.55, -0.8]); const k = pop(u, 1.0); gate.position.y = lerp(5.5, 0, k); gate.visible = u > 0.95; } },
+  ],
+  verdict: { price: 1375.28, target: 1650, upside: "+20%", priceText: "$1,375", targetLabel: "$1,650" },
+  cover({ headline }) { headline(9, ["Down 31%.", "Still a buy?"], "ASML", { size: 158 }); },
+});
+</script></body></html>

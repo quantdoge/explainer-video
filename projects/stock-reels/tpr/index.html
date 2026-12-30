@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tapestry stock pick</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import { reel, THREE, Mat, mesh, std, rod, rounded, look, ease, inOut, pop, lerp, clamp } from "../reel.js";
+const V = (...a) => new THREE.Vector3(...a);
+const brass = std("#D9A441", 0.22, 0.9);
+function trapezoid(wb, wt, h, d, r, mat, parent) {
+  const s = new THREE.Shape(), b = wb / 2, t = wt / 2;
+  s.moveTo(-b + r, 0); s.lineTo(b - r, 0); s.quadraticCurveTo(b, 0, b - 0.02, r);
+  s.lineTo(t, h - r); s.quadraticCurveTo(t - 0.02, h, t - r, h); s.lineTo(-t + r, h); s.quadraticCurveTo(-t + 0.02, h, -t, h - r);
+  s.lineTo(-b + 0.02, r); s.quadraticCurveTo(-b, 0, -b + r, 0);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelSize: 0.09, bevelThickness: 0.12, bevelSegments: 6, curveSegments: 14 });
+  g.translate(0, 0.09, -d / 2);
+  return mesh(g, mat, 0, 0, 0, parent);
+}
+// An original, unbranded bag.
+function bag(parent, color, dark, k = 1) {
+  const g = new THREE.Group(); g.scale.setScalar(k); parent.add(g);
+  const hide = Mat.paper(color); hide.roughness = 0.52; const trim = std(dark, 0.5);
+  trapezoid(3.1, 2.6, 1.95, 0.95, 0.2, hide, g);
+  const s = new THREE.Shape(); s.moveTo(-1.36, 0); s.lineTo(1.36, 0); s.lineTo(1.4, -0.75); s.quadraticCurveTo(1.25, -1.12, 0.6, -1.16); s.lineTo(-0.6, -1.16); s.quadraticCurveTo(-1.25, -1.12, -1.4, -0.75); s.closePath();
+  const fg = new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 });
+  mesh(fg, trim, 0, 2.1, 0.62, g);
+  rounded(2.6, 0.1, 1.2, 0.04, trim, 0, 2.13, 0.02, g);
+  rounded(0.52, 0.36, 0.1, 0.07, brass, 0, 1.0, 0.76, g); mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 24), std("#7A5312", 0.4, 0.8), 0, 1.0, 0.82, g).rotation.x = Math.PI / 2;
+  const curve = new THREE.CatmullRomCurve3([V(-0.8, 2.15, 0), V(-0.74, 2.85, 0), V(-0.35, 3.3, 0), V(0.35, 3.3, 0), V(0.74, 2.85, 0), V(0.8, 2.15, 0)]);
+  mesh(new THREE.TubeGeometry(curve, 60, 0.085, 14), trim, 0, 0, 0, g);
+  for (const x of [-0.8, 0.8]) mesh(new THREE.TorusGeometry(0.13, 0.04, 12, 28), brass, x, 2.24, 0, g);
+  return g;
+}
+let coins = [], hero, lift, plinth, tagged, tag, rows = [], kate;
+function build(world) {
+  const G = [0, 1, 2, 3].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  // 1. One hundred coins: 78 kept, 22 spent making the goods
+  const gold = std("#E0A93E", 0.28, 0.75), grey = std("#8D8478", 0.6, 0.2), geo = new THREE.CylinderGeometry(0.62, 0.62, 0.05, 48);
+  const edge = new THREE.TorusGeometry(0.6, 0.026, 8, 48);
+  for (let i = 0; i < 100; i++) {
+    const kept = i < 78, n = kept ? i : i - 78;
+    const c = mesh(geo, kept ? gold : grey, (kept ? 0.15 : 1.75) + 0.018 * Math.sin(i * 2.4), 0, 0.5 + 0.018 * Math.cos(i * 3.1), G[0]);
+    const e = mesh(edge, c.material, 0, 0, 0, c); e.rotation.x = Math.PI / 2; e.castShadow = false;
+    c.userData = { y: 0.03 + n * 0.052, at: 0.35 + (kept ? n * 0.022 : 1.1 + n * 0.022) }; coins.push(c);
+  }
+  const b0 = bag(G[0], "#A5562B", "#6E3216", 0.62); b0.position.set(-1.5, 0, -0.1); b0.rotation.y = 0.35;
+  // 2. The bag on a rising plinth
+  plinth = mesh(new THREE.CylinderGeometry(1.75, 1.85, 1, 80), std("#F4E7D3", 0.8), 0, 0.5, 0, G[1]);
+  hero = bag(G[1], "#A5562B", "#6E3216", 0.95);
+  // 3. Same bag with a hang tag
+  tagged = bag(G[2], "#A5562B", "#6E3216", 1.0); tagged.rotation.y = -0.25;
+  tag = new THREE.Group(); tag.position.set(0.95, 2.5, 1.2); G[2].add(tag);
+  const c = document.createElement("canvas"); c.width = 420; c.height = 640; const g = c.getContext("2d");
+  g.fillStyle = "#FFF8EA"; g.fillRect(0, 0, 420, 640); g.fillStyle = "#2B1710"; g.textAlign = "center";
+  g.font = '900 190px "Inter Display"'; g.fillText("16×", 210, 350); g.font = '700 50px "Inter Display"'; g.fillText("forecast", 210, 440); g.fillText("earnings", 210, 500);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const face = mesh(new THREE.BoxGeometry(1.26, 1.92, 0.05), [0, 0, 0, 0, 1, 0].map((k) => std(k ? "#fff" : "#EBDDC2", 0.8, 0, k ? { map: tex } : {})), 0, -1.45, 0, tag);
+  mesh(new THREE.TorusGeometry(0.1, 0.03, 10, 28), brass, 0, -0.62, 0.03, tag);
+  const string = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.75, 8), std("#6E3216", 0.8), 0, -0.28, 0, tag);
+  rod(V(0.72, 2.86, 0.18), V(0.95, 2.5, 1.2), 0.018, std("#6E3216", 0.8), G[2]);
+  // 4. Eight bags; seven are Coach (88% of sales)
+  for (let i = 0; i < 8; i++) {
+    const last = i === 7, b = bag(G[3], last ? "#3F8F6B" : "#A5562B", last ? "#23573F" : "#6E3216", 0.46);
+    b.position.set((i % 2 ? 0.98 : -0.98), 0, -3.2 + Math.floor(i / 2) * 1.55); b.rotation.y = 0.2; rows.push(b); if (last) kate = b;
+  }
+  return G;
+}
+reel({
+  id: "reel-tpr", title: "Tapestry", name: "Tapestry", preset: "desert-monument", bgm: "editorial_pulse",
+  bg: ["#F3C9A0", "#F8E3C8"], fogColor: "#F3D6B4", floor: "#F0CFA8", fog: 0.02,
+  verdictBg: ["#F8E0C2", "#F3CDA3"], ink: "#2B1710", soft: "#644231", accent: "#A8380C", grid: "#CFA57C",
+  capBg: "#2B1710", capInk: "#FFF6E8", build, coverTime: 4, coverShift: 90,
+  events: (s) => [{ t: 0.05, sfx: "sub_drop", gain: 0.45 }, ...Array.from({ length: 9 }, (_, i) => ({ t: 0.4 + i * 0.22, sfx: "data_tick", gain: 0.35 })), { t: s[1].start + 0.35, sfx: "riser", gain: 0.3 }, { t: s[2].start + 0.5, sfx: "paper_flip", gain: 0.6 }, ...[0, 2, 4, 6].map((i) => ({ t: s[3].start + 0.2 + i * 0.11, sfx: "pop", gain: 0.35 })), { t: s[4].start + 0.05, sfx: "chime", gain: 0.55 }],
+  shots: [
+    { big: ["$78"], small: "kept from every $100 of sales", type: { size: 260 }, zoom: 0.65, shift: -55,
+      move(u, d, w) { look(w, [2.6 - u * 0.2, 3.7, 12.6 - u * 0.12], [0.05, 2.0, 0]);
+        coins.forEach((c) => { const k = clamp((u - c.userData.at) / 0.28); c.visible = k > 0; c.position.y = lerp(c.userData.y + 2.2, c.userData.y, 1 - (1 - k) ** 2); }); },
+      overlay({ u, pin }) { pin(V(0.15, 4.25, 0.5), "$78 left", 44, { alpha: ease(u, 2.2, 0.3) }); pin(V(1.8, 1.32, 0.5), "$22 cost", 40, { alpha: ease(u, 2.2, 0.3) }); } },
+    { big: ["+16%"], small: "Coach sales, latest quarter", type: { size: 240 }, zoom: 0.67, shift: -70,
+      move(u, d, w) { const h = lerp(0.35, 1.25, inOut(u, 0.3, 1.5)); plinth.scale.y = h; plinth.position.y = h / 2; hero.position.y = h; hero.rotation.y = -0.55 + u * 0.16; look(w, [0, 3.6, 12.4 - u * 0.12], [0, 2.3, 0]); } },
+    { big: ["$8.25+"], small: "raised profit-per-share forecast", type: { size: 210 }, shift: -55,
+      zoom: 0.7, move(u, d, w) { look(w, [1.6 - u * 0.1, 2.9, 11.4 - u * 0.28], [0.25, 1.65, 0]); tag.rotation.z = 0.34 * Math.exp(-u * 0.75) * Math.cos(u * 3.4); tag.rotation.y = 0.12; } },
+    { big: ["88%"], small: "of sales ride on one brand, Coach", type: { size: 250 }, shift: -25,
+      move(u, d, w) { look(w, [3.0 - u * 0.2, 6.3, 11.2], [0, 0.5, -0.5]); rows.forEach((b, i) => { const k = pop(u, 0.15 + i * 0.11); b.visible = k > 0.01; const base = b === kate ? 0.46 * (1 - 0.1 * inOut(u, 3.9, 0.8)) : 0.46; b.scale.setScalar(base * Math.max(0.01, k)); }); } },
+  ],
+  verdict: { price: 133.83, target: 158, upside: "+18%", priceText: "$133.83", targetLabel: "$158" },
+  cover({ headline }) { headline(9, ["$78 kept of", "every $100."], "Tapestry (Coach, Kate Spade)", { size: 152 }); },
+});
+</script></body></html>
