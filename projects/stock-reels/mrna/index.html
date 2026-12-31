@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Moderna explained</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import { THREE, mesh, std, rod, rounded, look, lerp, inOut, clamp } from "../reel.js";
+import { explain } from "../explain.js";
+import { jars, pour } from "../jars.js";
+const V = (...a) => new THREE.Vector3(...a);
+const violet = std("#6A48BE", 0.35, 0.05), deep = std("#35205F", 0.4, 0.1), pale = std("#BBA6E6", 0.45), white = std("#FFFFFF", 0.45), steel = std("#C1B9D2", 0.3, 0.6), coral = std("#F0805A", 0.4), cell = std("#E5DCF7", 0.85);
+const glass = new THREE.MeshPhysicalMaterial({ color: "#E6DBFB", transparent: true, opacity: 0.4, roughness: 0.05, clearcoat: 1, depthWrite: false });
+const bubbleGlass = new THREE.MeshPhysicalMaterial({ color: "#E6DBFB", transparent: true, opacity: 0.4, roughness: 0.03, clearcoat: 1, depthWrite: false });
+let bubble, drop, yearly, fills;
+// One messenger RNA strand: a single wavy ribbon with short stubs along one side
+function strand(parent, len, amp, r, turns) {
+  const g = new THREE.Group(); parent.add(g);
+  const at = (k) => V(Math.cos(k * turns) * amp, (k - 0.5) * len, Math.sin(k * turns) * amp);
+  const pts = Array.from({ length: 70 }, (_, i) => at(i / 69));
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 180, r, 16), violet, 0, 0, 0, g);
+  for (const p of [pts[0], pts[69]]) mesh(new THREE.SphereGeometry(r, 20, 14), violet, p.x, p.y, p.z, g);
+  for (let i = 0; i < 12; i++) { const p = at((i + 0.5) / 12), q = V(p.x * 0.35, p.y, p.z * 0.35); rod(p, q, r * 0.62, [coral, deep, pale][i % 3], g); mesh(new THREE.SphereGeometry(r * 0.9, 16, 12), [coral, deep, pale][i % 3], q.x, q.y, q.z, g); }
+  return g;
+}
+function vial(parent, x, z, k = 1, y = 0, mat = violet) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(k); parent.add(g);
+  const body = mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.15, 40), glass, 0, 0.6, 0, g); body.renderOrder = 2; body.castShadow = false;
+  const neck = mesh(new THREE.CylinderGeometry(0.22, 0.38, 0.2, 40), glass, 0, 1.27, 0, g); neck.renderOrder = 2; neck.castShadow = false;
+  mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.2, 40), steel, 0, 1.45, 0, g);
+  mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.09, 40), mat, 0, 1.58, 0, g);
+  mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.85, 40), mat, 0, 0.47, 0, g);
+  return g;
+}
+function build(world) {
+  world.renderer.toneMappingExposure *= 0.72;
+  const G = [0, 1, 2, 3, 4, 5].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  // Strand floating inside a clear bubble above a round stage
+  mesh(new THREE.CylinderGeometry(1.7, 1.8, 0.3, 80), white, 0, 0.15, 0, G[0]);
+  mesh(new THREE.CylinderGeometry(0.75, 0.95, 0.18, 64), steel, 0, 0.39, 0, G[0]);
+  bubble = new THREE.Group(); bubble.position.y = 2.6; G[0].add(bubble);
+  strand(bubble, 3.0, 0.72, 0.12, 9);
+  const shell = mesh(new THREE.SphereGeometry(2.05, 64, 48), bubbleGlass, 0, 2.6, 0, G[0]); shell.renderOrder = 2; shell.castShadow = false;
+  // Open vial on a bench, with a fine strand settling into it
+  rounded(6.2, 0.3, 2.4, 0.08, white, 0, 0.15, 0, G[1]);
+  const v = new THREE.Group(); v.position.set(0, 0.3, 0); G[1].add(v);
+  const body = mesh(new THREE.CylinderGeometry(0.95, 0.95, 2.5, 64, 1, true), glass, 0, 1.27, 0, v); body.renderOrder = 2; body.castShadow = false;
+  mesh(new THREE.CylinderGeometry(0.98, 0.98, 0.08, 64), steel, 0, 0.05, 0, v);
+  mesh(new THREE.TorusGeometry(0.95, 0.05, 16, 64), steel, 0, 2.53, 0, v).rotation.x = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(0.88, 0.88, 0.5, 64), pale, 0, 0.35, 0, v);
+  drop = new THREE.Group(); v.add(drop); strand(drop, 1.45, 0.4, 0.075, 8);
+  // Two columns on one scale: yearly sales going from 19 to 1.9, and planned cash costs of 4
+  yearly = jars(G[2], [[19, violet], [4, deep]], { base: white, rim: steel, tint: "#E6DBFB", opacity: 0.4 });
+  // Closed folder beside a plain vial on a desk
+  rounded(5.8, 0.18, 3.2, 0.06, pale, 0, 0.9, 0, G[3]);
+  for (const x of [-2.6, 2.6]) for (const z of [-1.3, 1.3]) rounded(0.16, 0.82, 0.16, 0.04, steel, x, 0.41, z, G[3]);
+  vial(G[3], 1.15, 0, 1.35, 0.99);
+  const folder = new THREE.Group(); folder.position.set(-1.1, 1.02, 0.2); folder.rotation.y = 0.2; G[3].add(folder);
+  rounded(1.5, 0.05, 1.95, 0.02, deep, 0, 0.03, 0, folder); rounded(1.38, 0.05, 1.82, 0.01, white, 0.05, 0.08, 0, folder);
+  rounded(1.5, 0.05, 1.95, 0.02, violet, 0, 0.13, 0, folder);
+  // Blank desk calendar with two markers beside a vial
+  const cal = new THREE.Group(); cal.position.set(-0.35, 0, 0); cal.rotation.y = 0.12; G[4].add(cal);
+  const page = new THREE.Group(); page.position.set(0, 0.08, 0.75); page.rotation.x = -0.32; cal.add(page);
+  const back = rounded(3.5, 2.9, 0.08, 0.05, steel, 0, 1.4, -0.72, cal); back.rotation.x = 0.32;
+  rounded(3.5, 2.9, 0.08, 0.05, white, 0, 1.45, 0, page); rounded(3.5, 0.5, 0.1, 0.05, violet, 0, 2.66, 0.01, page);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rounded(0.44, 0.42, 0.03, 0.03, cell, -1.3 + c * 0.52, 2.06 - r * 0.52, 0.05, page).castShadow = false;
+  for (const [c, r] of [[1, 0], [4, 3]]) mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 40), coral, -1.3 + c * 0.52, 2.06 - r * 0.52, 0.1, page).rotation.x = Math.PI / 2;
+  vial(G[4], 2.05, 1.0, 0.85);
+  // Cash and investments (8.0) and debt (3.5), on one scale
+  fills = jars(G[5], [[8.0, violet], [3.5, deep]], { base: white, rim: steel, tint: "#E6DBFB", opacity: 0.4 });
+  return G;
+}
+const level = (f, h) => { f.level.scale.y = h; f.level.position.y = 0.42 + h / 2; };
+const pushIn = (u, d, w) => { const k = u / d; look(w, [0.6, 4.2, lerp(13.6, 12.8, k)], [0, 1.5, 0]); };
+explain({
+  id: "mrna", title: "Moderna explained", preset: "gallery-daylight", bgm: "minimal_pad",
+  bg: ["#C6B3E8", "#E0D5F5"], fogColor: "#D3C5EE", floor: "#BFABE3", ink: "#2C1653", soft: "#4B3576", grid: "#A08CCB",
+  capBg: "#2C1653", capInk: "#FFFFFF", build,
+  cover: { title: ["Moderna:", "what happened?"], size: 128, sub: "Messenger RNA medicines, explained" },
+  scenes: [
+    { group: 0, title: ["Moderna"], size: 170, sub: "Medicines from messenger RNA", source: "US shares, closing prices to 30 Dec 2026", shift: -185, zoom: 0.52,
+      rows: [{ label: "Shares, 1 year", value: "+755%", line: 1 }, { label: "Day of trial result, 19 Aug", value: "+177%", line: 1, delay: 3 }],
+      move(u, d, w) { look(w, [0, 4.2, 12.8], [0, 2.2, 0]); bubble.rotation.y = 0.4 + u * 0.16; } },
+    { group: 5, title: ["Financial standing"], size: 104, source: "Sources: company filings, Financial Modeling Prep, 30 Dec 2026", shift: -225, zoom: 0.395,
+      rows: [{ label: "Cash and investments", value: "$8.0B", line: 0, delay: 1.4 }, { label: "Debt", value: "$3.5B", line: 0, delay: 4.2 },
+        { label: "Operating margin, past year", value: "\u2212116%", line: 1 }, { label: "BioNTech / Pfizer", value: "\u221275% / +24%", line: 1, delay: 4 },
+        { label: "Free cash flow, share of sales", value: "\u221278%", line: 2 }, { label: "BioNTech / Pfizer", value: "\u221218% / +19%", line: 2, delay: 3 },
+        { label: "Both include a settlement", value: "$950M", line: 3 }, { label: "Price to sales", value: "about 42x", line: 4 }],
+      move(u, d, w) { pour(fills, u, d, w, [1.2, 4]); } },
+    { group: 1, title: ["Improving"], size: 150, source: "Sources: Merck, 22 Dec 2026; Moderna, 6 Nov 2026", shift: -110, zoom: 0.63,
+      rows: [{ label: "Melanoma trial, against", value: "Keytruda alone", line: 0, delay: 1.4 }, { label: "Recurrence or death risk", value: "42% lower", line: 0, delay: 3.2 }, { label: "Q3 sales, 1 year", value: "+29%, to $1.3B", line: 1 }],
+      move(u, d, w) { pushIn(u, d, w); drop.position.y = lerp(3.5, 1.35, inOut(u, 1.2, 3.2)); drop.rotation.y = u * 0.25; } },
+    { group: 2, title: ["Concerning"], size: 150, source: "Sources: Moderna, 12 Nov 2026; company filings", shift: -110, zoom: 0.6,
+      rows: [{ label: "Sales in 2022", value: "about $19B", line: 0, delay: 1.6 }, { label: "Sales in 2025", value: "$1.9B", line: 0, delay: 5.6 }, { label: "Planned 2027 cash costs", value: "about $4B", line: 1 }],
+      move(u, d, w) { pushIn(u, d, w); level(yearly[0], lerp(1, 0.1, inOut(u, 5, 2)) * yearly[0].full); level(yearly[1], yearly[1].full); } },
+    { group: 3, title: ["Risks to note"], size: 128, source: "Sources: court ruling, 29 Dec 2026; trial data, Oct 2026", shift: -190, zoom: 0.6,
+      rows: [{ label: "Patent payment, up to $1.3B", value: "spared 29 Dec", line: 0, delay: 1.2 }, { label: "Appeal", value: "possible", line: 0, delay: 4.6 }, { label: "Effect on survival", value: "unknown", line: 1 }, { label: "Evidence: delays return", value: "strong", line: 2 }],
+      move(u, d, w) { look(w, [-1.4 + u * 0.12, 4.8, 12.6], [0, 1.6, 0]); } },
+    { group: 4, title: ["Feb 2027"], size: 150, sub: "Full-year results", source: "Sources: Moderna, 12 Nov 2026; Merck, 22 Dec 2026", shift: -130,
+      rows: [{ label: "Look for", value: "2027 sales forecast", line: 0, delay: 2.4 }, { label: "28 Jun 2027", value: "FDA target date", line: 1 }],
+      move(u, d, w) { look(w, [0.9, 3.5, 12.4], [0.1, 1.5, 0]); } },
+    { group: 0, title: ["What would you", "check next?"], size: 116, zoom: 0.52, shift: -190,
+      rows: [{ label: "Education only.", value: "Not a recommendation.", line: 1 }],
+      move(u, d, w) { look(w, [0, 4.2, 12.8], [0, 2.2, 0]); bubble.rotation.y = 1.2; } },
+  ],
+});
+</script></body></html>
