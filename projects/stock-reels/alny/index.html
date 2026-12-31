@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Alnylam explained</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
+<script type="module">
+import { THREE, mesh, std, rod, rounded, look, lerp, inOut, clamp } from "../reel.js";
+import { explain } from "../explain.js";
+const V = (...a) => new THREE.Vector3(...a);
+const blue = std("#2F5BD0", 0.35, 0.05), navy = std("#1C2F6B", 0.4, 0.1), pale = std("#8FA9E6", 0.45), white = std("#FFFFFF", 0.45), steel = std("#B9C2D4", 0.3, 0.6), coral = std("#F0805A", 0.4), cell = std("#D5DFF6", 0.85);
+const glass = new THREE.MeshPhysicalMaterial({ color: "#D6E2FB", transparent: true, opacity: 0.42, roughness: 0.05, clearcoat: 1, depthWrite: false });
+const lit = new THREE.MeshStandardMaterial({ color: "#F0805A", emissive: "#FF7A45", emissiveIntensity: 1.6 });
+let helix, glowLight, last, marker;
+function vial(parent, x, z, k = 1, y = 0, mat = blue) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(k); parent.add(g);
+  const body = mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.15, 40), glass, 0, 0.6, 0, g); body.renderOrder = 2; body.castShadow = false;
+  const neck = mesh(new THREE.CylinderGeometry(0.22, 0.38, 0.2, 40), glass, 0, 1.27, 0, g); neck.renderOrder = 2; neck.castShadow = false;
+  mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.2, 40), steel, 0, 1.45, 0, g);
+  mesh(new THREE.CylinderGeometry(0.29, 0.29, 0.09, 40), mat, 0, 1.58, 0, g);
+  mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.85, 40), mat, 0, 0.47, 0, g);
+  return g;
+}
+function build(world) {
+  world.renderer.toneMappingExposure *= 0.72;
+  const G = [0, 1, 2, 3, 4].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  // Double helix on a round stage, one glowing rung
+  mesh(new THREE.CylinderGeometry(1.7, 1.8, 0.3, 80), white, 0, 0.15, 0, G[0]);
+  helix = new THREE.Group(); helix.position.y = 0.5; G[0].add(helix);
+  const H = 4.1, R = 0.95, at = (k, s) => V(Math.cos(k * 8.2 + s) * R, k * H, Math.sin(k * 8.2 + s) * R);
+  for (const [s, m] of [[0, blue], [Math.PI, navy]]) {
+    const pts = Array.from({ length: 60 }, (_, i) => at(i / 59, s));
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.12, 16), m, 0, 0, 0, helix);
+    for (const p of [pts[0], pts[59]]) mesh(new THREE.SphereGeometry(0.12, 20, 14), m, p.x, p.y, p.z, helix);
+  }
+  for (let i = 0; i < 13; i++) { const k = (i + 0.5) / 13; rod(at(k, 0), at(k, Math.PI), i === 6 ? 0.1 : 0.07, i === 6 ? lit : pale, helix); }
+  glowLight = new THREE.PointLight(0xff8a55, 8, 4); glowLight.position.set(0, 0.5 + H * 0.5, 0.6); G[0].add(glowLight);
+  // Row of seven vials on a bench, the seventh slides in
+  rounded(6.2, 0.3, 2.4, 0.08, white, 0, 0.15, 0, G[1]);
+  for (let i = 0; i < 7; i++) last = vial(G[1], -2.52 + i * 0.84, 0, 0.86, 0.3);
+  // One large vial beside small ones, with a marker on a notched post
+  rounded(6.2, 0.3, 2.4, 0.08, white, 0, 0.15, 0, G[2]);
+  vial(G[2], -1.0, 0, 1.75, 0.3);
+  for (const [x, z] of [[0.45, 0.35], [1.05, -0.2], [1.6, 0.4]]) vial(G[2], x, z, 0.5, 0.3, pale);
+  rounded(0.16, 3.0, 0.16, 0.05, steel, -2.6, 1.8, 0, G[2]);
+  for (let i = 0; i < 6; i++) rounded(0.36, 0.05, 0.1, 0.02, navy, -2.6, 0.7 + i * 0.45, 0.1, G[2]);
+  marker = rounded(0.62, 0.2, 0.24, 0.06, coral, -2.6, 2.95, 0.16, G[2]);
+  // Plain model hospital beside a closed folder on a desk
+  rounded(5.8, 0.18, 3.2, 0.06, pale, 0, 0.9, 0, G[3]);
+  for (const x of [-2.6, 2.6]) for (const z of [-1.3, 1.3]) rounded(0.16, 0.82, 0.16, 0.04, steel, x, 0.41, z, G[3]);
+  const h = new THREE.Group(); h.position.set(1.05, 0.99, -0.25); G[3].add(h);
+  rounded(1.3, 2.3, 1.2, 0.04, white, 0, 1.15, 0, h); rounded(1.4, 0.1, 1.3, 0.03, blue, 0, 2.33, 0, h);
+  for (const x of [-1.05, 1.05]) { rounded(0.95, 1.3, 1.0, 0.04, white, x, 0.65, 0, h); rounded(1.0, 0.09, 1.08, 0.03, blue, x, 1.33, 0, h); }
+  for (const x of [-1.05, 1.05]) for (let r = 0; r < 2; r++) for (const c of [-0.23, 0.23]) rounded(0.26, 0.28, 0.05, 0.02, pale, x + c, 0.42 + r * 0.48, 0.51, h).castShadow = false;
+  for (let r = 0; r < 2; r++) for (const c of [-0.35, 0, 0.35]) rounded(0.24, 0.26, 0.05, 0.02, pale, c, 0.85 + r * 0.42, 0.61, h).castShadow = false;
+  rounded(0.44, 0.13, 0.08, 0.02, blue, 0, 1.87, 0.63, h); rounded(0.13, 0.44, 0.08, 0.02, blue, 0, 1.87, 0.63, h);
+  rounded(0.42, 0.5, 0.06, 0.02, navy, 0, 0.27, 0.61, h); rounded(0.8, 0.08, 0.5, 0.02, blue, 0, 0.6, 0.8, h);
+  const folder = new THREE.Group(); folder.position.set(-1.75, 1.02, 0.35); folder.rotation.y = 0.2; G[3].add(folder);
+  rounded(1.5, 0.05, 1.95, 0.02, navy, 0, 0.03, 0, folder); rounded(1.38, 0.05, 1.82, 0.01, white, 0.05, 0.08, 0, folder);
+  rounded(1.5, 0.05, 1.95, 0.02, blue, 0, 0.13, 0, folder);
+  // Blank desk calendar with one marker beside a vial
+  const cal = new THREE.Group(); cal.position.set(-0.35, 0, 0); cal.rotation.y = 0.12; G[4].add(cal);
+  const page = new THREE.Group(); page.position.set(0, 0.08, 0.75); page.rotation.x = -0.32; cal.add(page);
+  const back = rounded(3.5, 2.9, 0.08, 0.05, steel, 0, 1.4, -0.72, cal); back.rotation.x = 0.32;
+  rounded(3.5, 2.9, 0.08, 0.05, white, 0, 1.45, 0, page); rounded(3.5, 0.5, 0.1, 0.05, blue, 0, 2.66, 0.01, page);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rounded(0.44, 0.42, 0.03, 0.03, cell, -1.3 + c * 0.52, 2.06 - r * 0.52, 0.05, page).castShadow = false;
+  mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 40), coral, -1.3 + 3 * 0.52, 2.06 - 0.52, 0.1, page).rotation.x = Math.PI / 2;
+  vial(G[4], 2.05, 1.0, 0.85);
+  return G;
+}
+const rung = (k) => { lit.emissiveIntensity = 1.6 * k; lit.color.set("#8FA9E6").lerp(new THREE.Color("#F0805A"), k); glowLight.intensity = 8 * k; };
+const pushIn = (u, d, w) => { const k = u / d; look(w, [0.6, 4.2, lerp(13.6, 12.8, k)], [0, 1.5, 0]); };
+explain({
+  id: "alny", title: "Alnylam explained", preset: "gallery-daylight", bgm: "minimal_pad",
+  bg: ["#AFC3EE", "#D0DCF6"], fogColor: "#BCCDF1", floor: "#A6BAE6", ink: "#101F4D", soft: "#2B3D73", grid: "#8AA0D6",
+  capBg: "#101F4D", capInk: "#FFFFFF", build,
+  cover: { title: ["Alnylam:", "what happened?"], size: 128, sub: "Gene-silencing medicines, explained" },
+  scenes: [
+    { group: 0, title: ["Alnylam"], size: 170, sub: "Medicines that silence disease genes", source: "US shares, closing prices to 30 Dec 2026", shift: -140, zoom: 0.5,
+      rows: [{ label: "Shares, 1 year", value: "\u221256%", line: 1 }, { label: "Day of July results", value: "\u221228%", line: 1, delay: 2.4 }, { label: "Day of October results", value: "\u221225%", line: 1, delay: 3.2 }],
+      move(u, d, w) { look(w, [0, 4.4, 12.8], [0, 2.3, 0]); helix.rotation.y = 0.4 + u * 0.16; rung(1 - inOut(u, 1.6, 2)); } },
+    { group: 1, title: ["Improving"], size: 150, source: "Source: Alnylam, 29 Oct and 19 Nov 2026", shift: -110, zoom: 0.63,
+      rows: [{ label: "Q3 product sales, 1 year", value: "+52%", line: 0, delay: 2.2 }, { label: "Q3 product sales", value: "$1.3B", line: 0, delay: 3.4 }, { label: "US approvals, its technology", value: "a seventh", line: 1, delay: 0.8 }],
+      move(u, d, w) { pushIn(u, d, w); const k = inOut(u, 6.2, 1.2); last.position.x = 2.52 + (1 - k) * 5; } },
+    { group: 2, title: ["Concerning"], size: 150, source: "Source: Alnylam results, 30 Jul and 29 Oct 2026", shift: -110, zoom: 0.63,
+      rows: [{ label: "2026 forecast, main drugs", value: "$4.2\u20134.5B", line: 0, delay: 2.0 }, { label: "Forecast before July", value: "$4.4\u20134.7B", line: 0, delay: 3.6 }, { label: "Share of product sales", value: "about 89%", line: 1 }],
+      move(u, d, w) { pushIn(u, d, w); marker.position.y = 2.95 - 0.45 * inOut(u, 2.2, 1.2); } },
+    { group: 3, title: ["Risks to note"], size: 128, source: "Sources: Medicare rule, Nov 2026; Alnylam, Dec 2026", shift: -270, zoom: 0.6,
+      rows: [{ label: "Medicare 340B payment", value: "lower from 1 Jan", line: 0 }, { label: "Hospitals could", value: "buy less", line: 1 }, { label: "Or Alnylam may give", value: "bigger discounts", line: 1, delay: 2.6 }, { label: "Size of effect", value: "unknown", line: 2 }, { label: "Evidence: sales growth", value: "strong", line: 3 }, { label: "Evidence: Medicare impact", value: "thin", line: 3, delay: 2.2 }],
+      move(u, d, w) { look(w, [-1.4 + u * 0.12, 4.8, 12.6], [0, 1.6, 0]); } },
+    { group: 4, title: ["Mid-Feb 2027"], size: 140, sub: "Full-year results", source: "Source: Alnylam results call, 29 Oct 2026", shift: -110,
+      rows: [{ label: "Look for", value: "first 2027 forecast", line: 1 }],
+      move(u, d, w) { look(w, [0.9, 3.5, 12.4], [0.1, 1.5, 0]); } },
+    { group: 0, title: ["What would you", "check next?"], size: 116, zoom: 0.56, shift: -160,
+      rows: [{ label: "Education only.", value: "Not a recommendation.", line: 1 }],
+      move(u, d, w) { look(w, [0, 4.4, 12.8], [0, 2.3, 0]); helix.rotation.y = 1.2; rung(0); } },
+  ],
+});
+</script></body></html>
