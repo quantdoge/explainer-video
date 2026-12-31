@@ -1,5 +1,5 @@
 {
- "duration": 53.88,
+ "duration": 57.96,
  "shots": [
   {
    "start": 0,
@@ -54,53 +54,58 @@
    "lines": [
     {
      "start": 30.475,
-     "end": 36.556,
-     "text": "From January 1, Medicare pays hospitals less for drugs bought through a discount program called 340B."
+     "end": 34.517,
+     "text": "From January 1, Medicare pays hospitals less for some discounted drugs."
     },
     {
-     "start": 36.715,
-     "end": 39.142,
-     "text": "Still unknown: how much that affects Alnylam."
+     "start": 34.677,
+     "end": 41.759,
+     "text": "Hospitals could buy less of Alnylam's main drug, or Alnylam may have to give bigger discounts, which would squeeze its margins."
     },
     {
-     "start": 39.302,
-     "end": 42.881,
+     "start": 41.919,
+     "end": 43.22,
+     "text": "Still unknown: how much."
+    },
+    {
+     "start": 43.38,
+     "end": 46.959,
      "text": "Evidence of sales growth: strong. Of the Medicare impact: thin."
     }
    ],
-   "end": 43.051
+   "end": 47.129
   },
   {
-   "start": 43.051,
+   "start": 47.129,
    "lines": [
     {
-     "start": 43.221,
-     "end": 45.288,
+     "start": 47.299,
+     "end": 49.366,
      "text": "Watch mid-February for full-year results."
     },
     {
-     "start": 45.448,
-     "end": 48.194,
+     "start": 49.526,
+     "end": 52.272,
      "text": "Look for the first 2027 sales forecast."
     }
    ],
-   "end": 48.364
+   "end": 52.442
   },
   {
-   "start": 48.364,
+   "start": 52.442,
    "lines": [
     {
-     "start": 48.534,
-     "end": 49.635,
+     "start": 52.612,
+     "end": 53.713,
      "text": "What would you check next?"
     },
     {
-     "start": 49.795,
-     "end": 52.28,
+     "start": 53.873,
+     "end": 56.358,
      "text": "Education only. Not a recommendation."
     }
    ],
-   "end": 53.88
+   "end": 57.96
   }
  ]
 }
