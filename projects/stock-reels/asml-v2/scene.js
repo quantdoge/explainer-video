@@ -1,12 +1,13 @@
 import { THREE, mesh, std, glow, rod, rounded, look, clamp, lerp } from "../reel.js";
 import { wafer, machine } from "../chip-props.js";
+import { jars, pour } from "../jars.js";
 import { explain } from "../explain.js";
 const V = (...a) => new THREE.Vector3(...a);
 const steel = std("#DADCEA", 0.35, 0.35), dark = std("#3B2F73", 0.4, 0.3), frame = std("#4A437A", 0.45, 0.4), sheet = std("#ECEAF7", 0.8);
-let disc, spot, path, beams = [], cut;
+let disc, spot, path, beams = [], cut, fills;
 
 function build(world) {
-  const G = [0, 1, 2, 3, 4].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  const G = [0, 1, 2, 3, 4, 5].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
   // Wafer on a round stage under a thin beam
   disc = wafer(1.9, G[0], 0, 1.1, 0);
   mesh(new THREE.CylinderGeometry(1.0, 1.25, 1.02, 64), std("#2A2744", 0.5, 0.4), 0, 0.53, 0, G[0]);
@@ -47,6 +48,7 @@ function build(world) {
   rounded(3.7, 3.1, 0.08, 0.05, sheet, 0, 1.7, 0, cal); rounded(3.7, 0.5, 0.1, 0.05, std("#8E6BF0", 0.5), 0, 3.0, 0.01, cal);
   for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rounded(0.47, 0.45, 0.03, 0.03, std("#D3CFEA", 0.85), -1.39 + c * 0.556, 2.38 - r * 0.56, 0.05, cal).castShadow = false;
   mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.09, 40), std("#8E6BF0", 0.4), -0.278, 0.7, 0.1, cal).rotation.x = Math.PI / 2;
+  fills = jars(G[5], [[12.7, std("#8E6BF0", 0.4)]], { base: frame, rim: steel, tint: "#BDB4E8", opacity: 0.3 });
   return G;
 }
 const pushIn = (u, d, w) => { const k = u / d; look(w, [lerp(1.6, 1.2, k), 3.9, lerp(13.6, 12.8, k)], [0, 1.8, 0]); };
@@ -61,6 +63,14 @@ export const asml = (law) => explain({
     { group: 0, title: ["ASML"], size: 170, sub: "Says it is the only maker of EUV machines", source: "US shares, closing prices to 29 Dec 2026", shift: -125, zoom: 0.68,
       rows: [{ label: "Shares, 1 year", value: "+29%", line: 1 }, { label: "Since 30 June high", value: "\u221231%", line: 1, delay: 2.4 }],
       move(u, d, w) { const a = -0.45 + u * 0.05; look(w, [Math.sin(a) * 11.5, 5.4, Math.cos(a) * 11.5], [0, 2.1, 0]); disc.rotation.y = u * 0.2; } },
+    { group: 5, title: ["Financial standing"], size: 104, source: "Sources: company results, Financial Modeling Prep, 30 Dec 2026", shift: -190, zoom: 0.44,
+      rows: [{ label: "Cash and investments", value: "€12.7B", line: 0, delay: 1.4 },
+        { label: "Operating margin, past year", value: "39%", line: 1, delay: 1.6 },
+        { label: "Applied Materials, Lam, KLA", value: "32–43%", line: 1, delay: 4.6 },
+        { label: "Free cash flow, share of sales", value: "54%", line: 2 },
+        { label: "Applied Materials, Lam, KLA", value: "18–28%", line: 2, delay: 5 },
+        { label: "Price to earnings", value: "about 37x", line: 3 }],
+      move(u, d, w) { pour(fills, u, d, w, [1.2]); } },
     { group: 1, title: ["Improving"], size: 150, source: "Sources: ASML results, Oct 2025 and Oct 2026", shift: -165, zoom: 0.62,
       rows: [{ label: "Q3 sales, a record", value: "\u20ac11.7B", line: 0, delay: 1.8 }, { label: "Q3 sales a year earlier", value: "\u20ac7.5B", line: 0, delay: 5 }, { label: "Gross margin", value: "57.5%", line: 1 }],
       move(u, d, w) { pushIn(u, d, w); beams.forEach((b, i) => { const k = clamp((u - 0.3 - i * 0.3) / 0.3); b.visible = k > 0; if (k > 0) b.setBetween(path[i], path[i].clone().lerp(path[i + 1], k)); }); } },

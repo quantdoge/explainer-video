@@ -9,7 +9,7 @@ from kokoro_onnx import Kokoro
 
 HERE = Path(__file__).parent
 # Names the phonemizer gets wrong.
-FIX = {"sænˈoʊfi": "sˈænoʊfi", "dˈuːpɪksənt": "duːpˈɪksənt", "ˈɪnzəmd": "ˈɪnzmɛd", "ɐlnˈɪlæm": "ælnˈaɪləm"}
+FIX = {"sænˈoʊfi": "sˈænoʊfi", "dˈuːpɪksənt": "duːpˈɪksənt", "ˈɪnzəmd": "ˈɪnzmɛd", "ɐlnˈɪlæm": "ælnˈaɪləm", "nˈoʊvəəɾiz": "noʊvˈɑːɹɾɪs"}
 LEAD, LINE_GAP, SHOT_GAP, TAIL = 0.25, 0.16, 0.34, 1.6
 
 

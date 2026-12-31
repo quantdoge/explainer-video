@@ -1,5 +1,5 @@
 {
- "duration": 58.5,
+ "duration": 80.06,
  "shots": [
   {
    "start": 0,
@@ -22,90 +22,116 @@
    "lines": [
     {
      "start": 11.562,
-     "end": 19.154,
+     "end": 16.707,
+     "text": "Financial standing: \u20ac12.7 billion in cash and short-term investments."
+    },
+    {
+     "start": 16.867,
+     "end": 23.59,
+     "text": "Past-year operating margin was 39%. Three US equipment makers range from 32% to 43%."
+    },
+    {
+     "start": 23.75,
+     "end": 30.215,
+     "text": "Free cash flow was 54% of sales, lifted by customer down payments. Theirs: 18% to 28%."
+    },
+    {
+     "start": 30.375,
+     "end": 32.785,
+     "text": "Shares trade at about 37 times earnings."
+    }
+   ],
+   "end": 32.955
+  },
+  {
+   "start": 32.955,
+   "lines": [
+    {
+     "start": 33.125,
+     "end": 40.717,
      "text": "What's improving: third-quarter sales hit a record \u20ac11.7 billion, up from \u20ac7.5 billion a year earlier."
     },
     {
-     "start": 19.314,
-     "end": 22.239,
+     "start": 40.877,
+     "end": 43.802,
      "text": "Gross margin rose to 57.5%."
     }
    ],
-   "end": 22.409
+   "end": 43.972
   },
   {
-   "start": 22.409,
+   "start": 43.972,
    "lines": [
     {
-     "start": 22.579,
-     "end": 28.726,
+     "start": 44.142,
+     "end": 50.289,
      "text": "What's concerning: China is around 20% of sales, and a US bill targets chipmaking tools there."
     },
     {
-     "start": 28.886,
-     "end": 33.905,
+     "start": 50.449,
+     "end": 55.468,
      "text": "Its planned output also won't fully meet 2027 or 2028 demand."
     }
    ],
-   "end": 34.075
+   "end": 55.638
   },
   {
-   "start": 34.075,
+   "start": 55.638,
    "lines": [
     {
-     "start": 34.245,
-     "end": 36.764,
+     "start": 55.808,
+     "end": 58.327,
      "text": "That bill could become law around January 1."
     },
     {
-     "start": 36.924,
-     "end": 40.883,
+     "start": 58.487,
+     "end": 62.446,
      "text": "Still unknown: how much of ASML's China business it affects."
     },
     {
-     "start": 41.043,
-     "end": 42.943,
+     "start": 62.606,
+     "end": 64.506,
      "text": "Evidence of sales growth: strong."
     },
     {
-     "start": 43.103,
-     "end": 44.672,
+     "start": 64.666,
+     "end": 66.235,
      "text": "Of the China impact: thin."
     }
    ],
-   "end": 44.842
+   "end": 66.405
   },
   {
-   "start": 44.842,
+   "start": 66.405,
    "lines": [
     {
-     "start": 45.012,
-     "end": 49.183,
+     "start": 66.575,
+     "end": 70.746,
      "text": "Watch January 27, when ASML reports full-year sales."
     },
     {
-     "start": 49.343,
-     "end": 52.812,
+     "start": 70.906,
+     "end": 74.375,
      "text": "Its own forecast is \u20ac44 to \u20ac45 billion."
     }
    ],
-   "end": 52.982
+   "end": 74.545
   },
   {
-   "start": 52.982,
+   "start": 74.545,
    "lines": [
     {
-     "start": 53.152,
-     "end": 54.252,
+     "start": 74.715,
+     "end": 75.815,
      "text": "What would you check next?"
     },
     {
-     "start": 54.412,
-     "end": 56.897,
+     "start": 75.975,
+     "end": 78.46,
      "text": "Education only. Not a recommendation."
     }
    ],
-   "end": 58.5
+   "end": 80.06
   }
  ]
 }

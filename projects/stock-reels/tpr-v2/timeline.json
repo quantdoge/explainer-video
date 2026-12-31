@@ -1,5 +1,5 @@
 {
- "duration": 53.31,
+ "duration": 73.13,
  "shots": [
   {
    "start": 0,
@@ -22,100 +22,126 @@
    "lines": [
     {
      "start": 7.787,
-     "end": 11.039,
+     "end": 14.813,
+     "text": "Financial standing: $2.6 billion of borrowings, against about $800 million in cash and investments."
+    },
+    {
+     "start": 14.973,
+     "end": 20.727,
+     "text": "Past-year operating margin was 25%, against 16% at Ralph Lauren and 2% at Capri."
+    },
+    {
+     "start": 20.887,
+     "end": 24.781,
+     "text": "Free cash flow was 23% of sales, against 15% and 5%."
+    },
+    {
+     "start": 24.941,
+     "end": 27.273,
+     "text": "Shares trade at about 17 times earnings."
+    }
+   ],
+   "end": 27.443
+  },
+  {
+   "start": 27.443,
+   "lines": [
+    {
+     "start": 27.613,
+     "end": 30.866,
      "text": "What's improving: Coach sales grew 16% last quarter."
     },
     {
-     "start": 11.199,
-     "end": 15.432,
+     "start": 31.026,
+     "end": 35.258,
      "text": "Gross margin rose 2.3 points, to 78.6%."
     },
     {
-     "start": 15.592,
-     "end": 18.576,
+     "start": 35.418,
+     "end": 38.403,
      "text": "And about 35% of new customers were Gen Z."
     }
    ],
-   "end": 18.746
+   "end": 38.573
   },
   {
-   "start": 18.746,
+   "start": 38.573,
    "lines": [
     {
-     "start": 18.916,
-     "end": 24.018,
+     "start": 38.743,
+     "end": 43.845,
      "text": "What's concerning: Kate Spade sales fell 10%, to $233 million."
     },
     {
-     "start": 24.178,
-     "end": 27.961,
+     "start": 44.005,
+     "end": 47.788,
      "text": "Tapestry expects the brand to make a modest loss this fiscal year."
     },
     {
-     "start": 28.121,
-     "end": 30.077,
+     "start": 47.948,
+     "end": 49.903,
      "text": "Coach is now 88% of sales."
     }
    ],
-   "end": 30.247
+   "end": 50.073
   },
   {
-   "start": 30.247,
+   "start": 50.073,
    "lines": [
     {
-     "start": 30.417,
-     "end": 32.925,
+     "start": 50.243,
+     "end": 52.752,
      "text": "Tapestry expects slower growth in Greater China."
     },
     {
-     "start": 33.085,
-     "end": 35.311,
+     "start": 52.912,
+     "end": 55.138,
      "text": "Still unknown: where US tariffs settle."
     },
     {
-     "start": 35.471,
-     "end": 37.435,
+     "start": 55.298,
+     "end": 57.262,
      "text": "Evidence of Coach's growth: strong."
     },
     {
-     "start": 37.595,
-     "end": 39.465,
+     "start": 57.422,
+     "end": 59.292,
      "text": "Of a Kate Spade recovery: thin."
     }
    ],
-   "end": 39.635
+   "end": 59.462
   },
   {
-   "start": 39.635,
+   "start": 59.462,
    "lines": [
     {
-     "start": 39.805,
-     "end": 42.275,
+     "start": 59.632,
+     "end": 62.102,
      "text": "Watch February 4 for second-quarter results."
     },
     {
-     "start": 42.435,
-     "end": 47.639,
+     "start": 62.262,
+     "end": 67.466,
      "text": "Look for revenue growth against Tapestry's 5 to 6% forecast, and Kate Spade's sales."
     }
    ],
-   "end": 47.809
+   "end": 67.636
   },
   {
-   "start": 47.809,
+   "start": 67.636,
    "lines": [
     {
-     "start": 47.979,
-     "end": 49.063,
+     "start": 67.806,
+     "end": 68.89,
      "text": "What would you look at first?"
     },
     {
-     "start": 49.223,
-     "end": 51.708,
+     "start": 69.05,
+     "end": 71.535,
      "text": "Education only. Not a recommendation."
     }
    ],
-   "end": 53.31
+   "end": 73.13
   }
  ]
 }

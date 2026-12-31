@@ -2,10 +2,11 @@
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head><body>
 <script type="module">
 import { THREE, mesh, std, rounded, look, lerp } from "../reel.js";
+import { jars, pour } from "../jars.js";
 import { explain } from "../explain.js";
 const teal = std("#0B8F8A", 0.3, 0.05), white = std("#FFFFFF", 0.45), steel = std("#B9C2C9", 0.3, 0.7), amber = std("#F2B544", 0.4), grey = std("#8FA3A8", 0.5);
 const glass = new THREE.MeshPhysicalMaterial({ color: "#CFEDEE", transparent: true, opacity: 0.42, roughness: 0.05, clearcoat: 1, depthWrite: false });
-let tray, pen;
+let tray, pen, fills;
 function vial(parent, x, z, full, k = 1, y = 0) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(k); parent.add(g);
   const body = mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.15, 40), glass, 0, 0.6, 0, g); body.renderOrder = 2; body.castShadow = false;
@@ -20,7 +21,7 @@ function building(parent, x, h) {
 }
 function build(world) {
   world.renderer.toneMappingExposure *= 0.72;
-  const G = [0, 1, 2, 3, 4].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  const G = [0, 1, 2, 3, 4, 5].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
   // Tray of vials, some filled
   tray = new THREE.Group(); G[0].add(tray); rounded(5.6, 0.2, 3.0, 0.08, white, 0, 0.1, 0, tray);
   for (let i = 0; i < 10; i++) vial(tray, ((i % 5) - 2) * 1.02, i < 5 ? 0.65 : -0.65, [0, 1, 5, 6].includes(i), 1, 0.2);
@@ -51,6 +52,7 @@ function build(world) {
   for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rounded(0.44, 0.42, 0.03, 0.03, std("#CFE5E2", 0.85), -1.3 + c * 0.52, 2.06 - r * 0.52, 0.05, page).castShadow = false;
   for (const [c, r] of [[1, 1], [4, 2]]) mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 40), amber, -1.3 + c * 0.52, 2.06 - r * 0.52, 0.1, page).rotation.x = Math.PI / 2;
   vial(G[4], 2.05, 1.0, true, 0.85);
+  fills = jars(G[5], [[12.2, teal]], { base: white, rim: steel, tint: "#CFEDEE" });
   return G;
 }
 const pushIn = (u, d, w) => { const k = u / d; look(w, [0.6, 4.2, lerp(13.6, 12.8, k)], [0, 1.7, 0]); };
@@ -64,6 +66,14 @@ explain({
     { group: 0, title: ["Sanofi"], size: 170, sub: "Makes medicines and vaccines", source: "Results, 30 Oct 2026. US share price, 29 Dec 2026", shift: -90, zoom: 0.68,
       rows: [{ label: "Dupixent, share of Q3 sales", value: "about 40%", line: 1 }, { label: "US shares, 1 year", value: "+11%", line: 2 }],
       move(u, d, w) { look(w, [0, 5.6, 12.6], [0, 1.0, 0]); tray.rotation.y = -0.28 + u * 0.05; } },
+    { group: 5, title: ["Financial standing"], size: 104, source: "Sources: company results, Financial Modeling Prep, 30 Dec 2026", shift: -190, zoom: 0.44,
+      rows: [{ label: "Net debt, 30 Sep 2026", value: "€12.2B", line: 0, delay: 1.4 },
+        { label: "Adjusted margin, 9 months", value: "32%", line: 1, delay: 1.8 },
+        { label: "Novartis / GSK", value: "40% / 34%", line: 1, delay: 3.6 },
+        { label: "Free cash flow, share of sales", value: "19%", line: 2 },
+        { label: "Novartis / GSK", value: "33% / 20%", line: 2, delay: 2.4 },
+        { label: "Price to adjusted earnings", value: "about 11x", line: 3 }],
+      move(u, d, w) { pour(fills, u, d, w, [1.2]); } },
     { group: 1, title: ["Improving"], size: 150, source: src, shift: -110, zoom: 0.72,
       rows: [{ label: "Q3 sales", value: "+14.3%", line: 0, delay: 1.9 }, { label: "Dupixent", value: "+34.8%", line: 1 }, { label: "Newer medicines", value: "+31.4%", line: 1, delay: 2.4 }],
       move(u, d, w) { pushIn(u, d, w); pen.rotation.set(0.1, -0.3 + u * 0.05, -0.28); } },

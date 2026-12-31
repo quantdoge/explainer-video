@@ -1,5 +1,5 @@
 {
- "duration": 56.22,
+ "duration": 77.2,
  "shots": [
   {
    "start": 0,
@@ -27,100 +27,126 @@
    "lines": [
     {
      "start": 10.097,
-     "end": 14.931,
+     "end": 16.61,
+     "text": "Financial standing: \u20ac12.2 billion of net debt in September, before a large planned acquisition."
+    },
+    {
+     "start": 16.77,
+     "end": 23.592,
+     "text": "Nine-month adjusted operating margin was 32%, against 40% at Novartis and 34% at GSK."
+    },
+    {
+     "start": 23.752,
+     "end": 27.661,
+     "text": "Free cash flow was 19% of sales, against 33% and 20%."
+    },
+    {
+     "start": 27.821,
+     "end": 30.737,
+     "text": "Shares trade at about 11 times adjusted earnings."
+    }
+   ],
+   "end": 30.907
+  },
+  {
+   "start": 30.907,
+   "lines": [
+    {
+     "start": 31.077,
+     "end": 35.911,
      "text": "What's improving: third-quarter sales grew 14.3% at constant currency."
     },
     {
-     "start": 15.091,
-     "end": 20.328,
+     "start": 36.071,
+     "end": 41.308,
      "text": "Dupixent grew 34.8%, and newer medicines 31.4%."
     }
    ],
-   "end": 20.498
+   "end": 41.478
   },
   {
-   "start": 20.498,
+   "start": 41.478,
    "lines": [
     {
-     "start": 20.668,
-     "end": 24.069,
+     "start": 41.648,
+     "end": 45.049,
      "text": "What's concerning: vaccine sales fell 6.6%."
     },
     {
-     "start": 24.229,
-     "end": 26.473,
+     "start": 45.209,
+     "end": 47.453,
      "text": "Sanofi dropped an eczema drug in July."
     },
     {
-     "start": 26.633,
-     "end": 30.294,
+     "start": 47.613,
+     "end": 51.274,
      "text": "And Dupixent's main US patent expires in 2031."
     }
    ],
-   "end": 30.464
+   "end": 51.444
   },
   {
-   "start": 30.464,
+   "start": 51.444,
    "lines": [
     {
-     "start": 30.634,
-     "end": 35.42,
+     "start": 51.614,
+     "end": 56.4,
      "text": "Sanofi agreed to buy Insmed for about $41 billion, mostly with debt."
     },
     {
-     "start": 35.58,
-     "end": 37.844,
+     "start": 56.56,
+     "end": 58.824,
      "text": "Still unknown: whether regulators approve."
     },
     {
-     "start": 38.004,
-     "end": 40.081,
+     "start": 58.984,
+     "end": 61.061,
      "text": "Evidence of Dupixent's growth: strong."
     },
     {
-     "start": 40.241,
-     "end": 42.076,
+     "start": 61.221,
+     "end": 63.056,
      "text": "That Insmed can replace it: thin."
     }
    ],
-   "end": 42.246
+   "end": 63.226
   },
   {
-   "start": 42.246,
+   "start": 63.226,
    "lines": [
     {
-     "start": 42.416,
-     "end": 46.106,
+     "start": 63.396,
+     "end": 67.086,
      "text": "Watch January 28 for full-year results and vaccine sales."
     },
     {
-     "start": 46.266,
-     "end": 48.742,
+     "start": 67.246,
+     "end": 69.723,
      "text": "On February 9, Insmed shareholders vote."
     },
     {
-     "start": 48.902,
-     "end": 50.501,
+     "start": 69.883,
+     "end": 71.481,
      "text": "More than two-thirds must approve."
     }
    ],
-   "end": 50.671
+   "end": 71.651
   },
   {
-   "start": 50.671,
+   "start": 71.651,
    "lines": [
     {
-     "start": 50.841,
-     "end": 51.973,
+     "start": 71.821,
+     "end": 72.953,
      "text": "Which would you check first?"
     },
     {
-     "start": 52.133,
-     "end": 54.618,
+     "start": 73.113,
+     "end": 75.598,
      "text": "Education only. Not a recommendation."
     }
    ],
-   "end": 56.22
+   "end": 77.2
   }
  ]
 }

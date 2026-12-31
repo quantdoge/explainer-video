@@ -3,11 +3,12 @@
 <script type="module">
 import { THREE, mesh, std, rod, rounded, look, lerp } from "../reel.js";
 import { bag, brass } from "../bag.js";
+import { jars, pour } from "../jars.js";
 import { explain } from "../explain.js";
 const V = (...a) => new THREE.Vector3(...a);
 const TAN = ["#A5562B", "#6E3216"], GREEN = ["#3F8F6B", "#23573F"];
 const stone = std("#F4E7D3", 0.8), wood = std("#B98556", 0.65), paper = std("#FFF9EE", 0.85), line = std("#C9B79C", 0.8);
-let pair, soloTan, soloGreen;
+let pair, soloTan, soloGreen, fills;
 
 function buckle(parent, x, z, r = 0) {
   const g = new THREE.Group(); g.position.set(x, 0.07, z); g.rotation.y = r; parent.add(g);
@@ -28,7 +29,7 @@ function carton(parent, w, h, d, x, y, z, r = 0) {
   return g;
 }
 function build(world) {
-  const G = [0, 1, 2, 3, 4].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  const G = [0, 1, 2, 3, 4, 5].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
   // Both brands side by side, same size
   pair = new THREE.Group(); G[0].add(pair);
   rounded(5.2, 0.45, 2.6, 0.12, stone, 0, 0.22, 0, pair);
@@ -58,6 +59,7 @@ function build(world) {
   const dot = mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 40), std(TAN[0], 0.4), 0.26, 1.54, 0.1, page); dot.rotation.x = Math.PI / 2;
   for (let i = 0; i < 7; i++) mesh(new THREE.TorusGeometry(0.13, 0.03, 10, 28), brass, -1.35 + i * 0.45, 2.9, -0.05, page).rotation.y = Math.PI / 2;
   [["#A5562B", 0.07], ["#8A431F", 0.2]].forEach(([c, y], i) => { rounded(1.15, 0.12, 0.8, 0.05, std(c, 0.6), 1.75, y, 1.75, G[4]).rotation.y = -0.3 - i * 0.05; });
+  fills = jars(G[5], [[2.6, std(TAN[0], 0.45)], [0.8, std("#E2B25C", 0.45)]], { base: stone, rim: brass, tint: "#F6E7D2" });
   return G;
 }
 // Improving and concerning share one camera move, so neither looks better or worse than the other.
@@ -72,6 +74,15 @@ explain({
     { group: 0, title: ["Tapestry"], size: 170, sub: "Owns Coach and Kate Spade", source: "Closing prices to 29 Dec 2026", shift: -95,
       rows: [{ label: "Shares, 1 year", value: "+3%", line: 1 }, { label: "Since 10 August high", value: "\u221219%", line: 1, delay: 1.7 }],
       move(u, d, w) { look(w, [0, 4.0, 13], [0, 1.5, 0]); pair.rotation.y = -0.3 + u * 0.075; } },
+    { group: 5, title: ["Financial standing"], size: 104, source: "Sources: company results, Financial Modeling Prep, 30 Dec 2026", shift: -190, zoom: 0.44,
+      rows: [{ label: "Borrowings", value: "$2.6B", line: 0, delay: 1.4 },
+        { label: "Cash and investments", value: "$0.8B", line: 0, delay: 3.8 },
+        { label: "Operating margin, past year", value: "25%", line: 1, delay: 1.4 },
+        { label: "Ralph Lauren / Capri", value: "16% / 2%", line: 1, delay: 3 },
+        { label: "Free cash flow, share of sales", value: "23%", line: 2 },
+        { label: "Ralph Lauren / Capri", value: "15% / 5%", line: 2, delay: 2.4 },
+        { label: "Price to earnings", value: "about 17x", line: 3 }],
+      move(u, d, w) { pour(fills, u, d, w, [1.2, 3.8]); } },
     { group: 1, title: ["Improving"], size: 150, source: src, shift: -55, move(u, d, w) { pushIn(u, d, w); soloTan.rotation.y = -0.3 + u * 0.05; },
       rows: [{ label: "Coach sales", value: "+16%", line: 0, delay: 1.4 }, { label: "Gross margin", value: "78.6%, +2.3 pts", line: 1 }, { label: "New customers, Gen Z", value: "about 35%", line: 2 }] },
     { group: 2, title: ["Concerning"], size: 150, source: "Sources: results, 5 Nov 2026; MarketBeat, 8 Nov", shift: -55, move(u, d, w) { pushIn(u, d, w); soloGreen.rotation.y = -0.3 + u * 0.05; },
