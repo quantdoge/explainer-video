@@ -7,7 +7,7 @@ const V = (...a) => new THREE.Vector3(...a);
 const blue = std("#2F5BD0", 0.35, 0.05), navy = std("#1C2F6B", 0.4, 0.1), pale = std("#8FA9E6", 0.45), white = std("#FFFFFF", 0.45), steel = std("#B9C2D4", 0.3, 0.6), coral = std("#F0805A", 0.4), cell = std("#D5DFF6", 0.85);
 const glass = new THREE.MeshPhysicalMaterial({ color: "#D6E2FB", transparent: true, opacity: 0.42, roughness: 0.05, clearcoat: 1, depthWrite: false });
 const lit = new THREE.MeshStandardMaterial({ color: "#F0805A", emissive: "#FF7A45", emissiveIntensity: 1.6 });
-let helix, glowLight, last, marker;
+let helix, glowLight, last, marker, fills;
 function vial(parent, x, z, k = 1, y = 0, mat = blue) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(k); parent.add(g);
   const body = mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.15, 40), glass, 0, 0.6, 0, g); body.renderOrder = 2; body.castShadow = false;
@@ -19,7 +19,7 @@ function vial(parent, x, z, k = 1, y = 0, mat = blue) {
 }
 function build(world) {
   world.renderer.toneMappingExposure *= 0.72;
-  const G = [0, 1, 2, 3, 4].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
+  const G = [0, 1, 2, 3, 4, 5].map(() => { const g = new THREE.Group(); world.scene.add(g); return g; });
   // Double helix on a round stage, one glowing rung
   mesh(new THREE.CylinderGeometry(1.7, 1.8, 0.3, 80), white, 0, 0.15, 0, G[0]);
   helix = new THREE.Group(); helix.position.y = 0.5; G[0].add(helix);
@@ -62,8 +62,17 @@ function build(world) {
   for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) rounded(0.44, 0.42, 0.03, 0.03, cell, -1.3 + c * 0.52, 2.06 - r * 0.52, 0.05, page).castShadow = false;
   mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 40), coral, -1.3 + 3 * 0.52, 2.06 - 0.52, 0.1, page).rotation.x = Math.PI / 2;
   vial(G[4], 2.05, 1.0, 0.85);
+  // Two identical clear containers, filled in proportion to cash (3.6) and to debt and royalty financing (2.7)
+  rounded(6.2, 0.3, 2.8, 0.08, white, 0, 0.15, 0, G[5]);
+  fills = [[-1.45, 3.6, blue], [1.45, 2.7, navy]].map(([x, amount, mat]) => {
+    const jar = mesh(new THREE.CylinderGeometry(1.05, 1.05, 3.3, 64), glass, x, 1.97, 0, G[5]); jar.renderOrder = 2; jar.castShadow = false;
+    mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.12, 64), steel, x, 0.36, 0, G[5]);
+    mesh(new THREE.TorusGeometry(1.05, 0.05, 16, 64), steel, x, 3.62, 0, G[5]).rotation.x = Math.PI / 2;
+    return { level: mesh(new THREE.CylinderGeometry(0.98, 0.98, 1, 64), mat, x, 0.5, 0, G[5]), full: amount * 0.8 };
+  });
   return G;
 }
+const pour = (f, k) => { const h = Math.max(0.02, f.full * k); f.level.scale.y = h; f.level.position.y = 0.42 + h / 2; };
 const rung = (k) => { lit.emissiveIntensity = 1.6 * k; lit.color.set("#8FA9E6").lerp(new THREE.Color("#F0805A"), k); glowLight.intensity = 8 * k; };
 const pushIn = (u, d, w) => { const k = u / d; look(w, [0.6, 4.2, lerp(13.6, 12.8, k)], [0, 1.5, 0]); };
 explain({
@@ -75,6 +84,12 @@ explain({
     { group: 0, title: ["Alnylam"], size: 170, sub: "Medicines that silence disease genes", source: "US shares, closing prices to 30 Dec 2026", shift: -140, zoom: 0.5,
       rows: [{ label: "Shares, 1 year", value: "\u221256%", line: 1 }, { label: "Day of July results", value: "\u221228%", line: 1, delay: 2.4 }, { label: "Day of October results", value: "\u221225%", line: 1, delay: 3.2 }],
       move(u, d, w) { look(w, [0, 4.4, 12.8], [0, 2.3, 0]); helix.rotation.y = 0.4 + u * 0.16; rung(1 - inOut(u, 1.6, 2)); } },
+    { group: 5, title: ["Financial standing"], size: 104, source: "Sources: company filings, Financial Modeling Prep, 30 Dec 2026", shift: -190, zoom: 0.44,
+      rows: [{ label: "Cash and investments", value: "$3.6B", line: 0, delay: 1.4 }, { label: "Debt and royalty financing", value: "$2.7B", line: 0, delay: 4.2 },
+        { label: "Operating margin, past year", value: "about 20%", line: 1 }, { label: "Vertex / Regeneron", value: "33% / 29%", line: 1, delay: 3 },
+        { label: "Free cash flow, share of sales", value: "10%", line: 2 }, { label: "Vertex / Regeneron", value: "25% / 23%", line: 2, delay: 2.4 },
+        { label: "Price to sales", value: "about 4.6x", line: 3 }],
+      move(u, d, w) { const a = lerp(-0.16, 0.16, u / d); look(w, [Math.sin(a) * 13, 4.6, Math.cos(a) * 13], [0, 1.8, 0]); pour(fills[0], inOut(u, 1.2, 1.6)); pour(fills[1], inOut(u, 4, 1.6)); } },
     { group: 1, title: ["Improving"], size: 150, source: "Source: Alnylam, 29 Oct and 19 Nov 2026", shift: -110, zoom: 0.63,
       rows: [{ label: "Q3 product sales, 1 year", value: "+52%", line: 0, delay: 2.2 }, { label: "Q3 product sales", value: "$1.3B", line: 0, delay: 3.4 }, { label: "US approvals, its technology", value: "a seventh", line: 1, delay: 0.8 }],
       move(u, d, w) { pushIn(u, d, w); const k = inOut(u, 6.2, 1.2); last.position.x = 2.52 + (1 - k) * 5; } },
